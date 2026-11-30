@@ -1,0 +1,94 @@
+cue,x,llr
+colour,-6.5,-3.999
+colour,-6.25,-3.425
+colour,-6.0,-3.425
+colour,-5.75,-3.425
+colour,-5.5,-3.425
+colour,-5.25,-3.425
+colour,-5.0,-3.425
+colour,-4.75,-3.425
+colour,-4.5,-3.268
+colour,-4.25,-3.268
+colour,-4.0,-2.748
+colour,-3.75,-2.641
+colour,-3.5,-2.641
+colour,-3.25,-2.641
+colour,-3.0,-0.811
+colour,-2.75,-0.29
+colour,-2.5,-0.29
+colour,-2.25,-0.29
+colour,-2.0,-0.208
+colour,-1.75,-0.081
+colour,-1.5,-0.006
+colour,-1.25,-0.006
+colour,-1.0,-0.006
+colour,-0.75,-0.006
+colour,-0.5,-0.006
+colour,-0.25,-0.006
+colour,0.0,-0.006
+colour,0.25,-0.006
+colour,0.5,-0.006
+colour,0.75,-0.006
+colour,1.0,0.558
+colour,1.25,0.714
+colour,1.5,0.714
+colour,1.75,1.343
+colour,2.0,1.38
+colour,2.25,3.053
+colour,2.5,3.672
+colour,2.75,3.672
+colour,3.0,3.778
+colour,3.25,3.999
+colour,3.5,3.999
+colour,3.75,3.999
+colour,4.0,3.999
+colour,4.25,3.999
+colour,4.5,3.999
+colour,4.75,3.999
+colour,5.0,3.999
+colour,5.25,3.999
+colour,5.5,3.999
+colour,5.75,3.999
+colour,6.0,3.999
+colour,6.25,3.999
+colour,6.5,3.999
+reappearance 3-10 s,0.0,1.992
+reappearance 3-10 s,0.25,1.647
+reappearance 3-10 s,0.5,1.647
+reappearance 3-10 s,0.75,1.008
+reappearance 3-10 s,1.0,0.135
+reappearance 3-10 s,1.25,0.135
+reappearance 3-10 s,1.5,0.135
+reappearance 3-10 s,1.75,0.135
+reappearance 3-10 s,2.0,0.135
+reappearance 3-10 s,2.25,0.135
+reappearance 3-10 s,2.5,0.135
+reappearance 3-10 s,2.75,0.135
+reappearance 3-10 s,3.0,0.135
+reappearance 3-10 s,3.25,0.135
+reappearance 3-10 s,3.5,0.135
+reappearance 3-10 s,3.75,0.135
+reappearance 3-10 s,4.0,0.135
+reappearance 3-10 s,5.0,-0.272
+reappearance 3-10 s,10.0,-0.705
+reappearance 3-10 s,15.0,-1.992
+reappearance 10-30 s,0.0,1.992
+reappearance 10-30 s,0.25,1.992
+reappearance 10-30 s,0.5,1.593
+reappearance 10-30 s,0.75,0.398
+reappearance 10-30 s,1.0,0.398
+reappearance 10-30 s,1.25,0.398
+reappearance 10-30 s,1.5,-0.145
+reappearance 10-30 s,1.75,-0.145
+reappearance 10-30 s,2.0,-0.145
+reappearance 10-30 s,2.25,-0.145
+reappearance 10-30 s,2.5,-0.145
+reappearance 10-30 s,2.75,-0.145
+reappearance 10-30 s,3.0,-0.145
+reappearance 10-30 s,3.25,-0.145
+reappearance 10-30 s,3.5,-0.145
+reappearance 10-30 s,3.75,-0.145
+reappearance 10-30 s,4.0,-0.145
+reappearance 10-30 s,5.0,-0.363
+reappearance 10-30 s,10.0,-0.363
+reappearance 10-30 s,15.0,-0.363

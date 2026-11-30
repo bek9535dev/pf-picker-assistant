@@ -1,0 +1,396 @@
+"""Target identification: the proposed multi-cue model with explicit ambiguity handling, its ablation without the
+motion signature, and the three baseline identification schemes.
+
+Proposed model (per candidate track i after an ambiguity event at time t_e):
+    P_i = w_i exp(sum_k LLR_k(x_ik)) / (w_0 + sum_m w_m exp(sum_k LLR_k(x_mk)))
+w_i      prior mass from the calibrated swap probability p_sw of the laser tracker: 1 - p_sw for the track that carried
+         the picker (or a track re-detected where the picker was predicted), p_sw shared by the other involved tracks
+         and by the null hypothesis w_0 "the picker is none of the candidates". Candidates are only the tracks that came
+         close to the picker during the event and the tracks born after it within reach.
+LLR_k    robust log-likelihood ratio "picker vs. population" of cue k measured on the track after t_e:
+         motion signature (cruise speed, laser step length, start-up acceleration, stopping deceleration, speed
+         fluctuation), body height, clothing colour.
+The identity is committed only when the posterior of the best candidate exceeds a threshold that relaxes slowly with
+time and the candidate is spatially separated from the others; until then the robot holds and observes."""
+import json, math, os, types, numpy as np
+import perception as PC, layout as L
+
+DATA = "/home/claude/pf_sensors/data"
+_BLOCK = [r for r, k in L.rects_static() if k in ("shelf", "wall")]
+DEFAULT = {
+    "motion": {"v_cruise": dict(mu_pop=1.05, s_pop=0.17, s_win=0.05, n_ref=100),
+               "step": dict(mu_pop=0.66, s_pop=0.065, s_win=0.04, n_ref=6),
+               "acc": dict(mu_pop=0.8, s_pop=0.25, s_win=0.2, n_ref=2),
+               "dec": dict(mu_pop=1.1, s_pop=0.29, s_win=0.25, n_ref=2),
+               "v_std": dict(mu_pop=0.06, s_pop=0.03, s_win=0.02, n_ref=100)},
+    "app": dict(w0=3.0, w1=-12.0),
+    "height": dict(s_meas=0.03, mu_pop=1.75, s_pop=0.09),
+    "prior": dict(sep_far=3.0, sep_near=0.8, sep_thr=0.5),
+    "use_motion": ["v_cruise", "step", "acc", "dec", "v_std"],
+}
+PARAMS = json.load(open(f"{DATA}/identity_model.json")) if os.path.exists(f"{DATA}/identity_model.json") else DEFAULT
+ENROL_END = 5.5
+R_INV = 0.8          # a track closer than this to the picker during an event is involved (as in the swap calibration)
+Q_NULL = 0.25        # share of the swap mass given to "the picker is none of the candidates" (picker observed)
+Q_NULL_MISSED = 0.5  # the same after the picker was not observed during the event
+ETA0, ETA1, T_ETA = 0.95, 0.6, 25.0   # commit threshold: from 0.95 at the start of an event to 0.6 after 25 s
+
+def los(a, b):
+    n = int(np.linalg.norm(np.asarray(b) - np.asarray(a)) / 0.1) + 2
+    for t in np.linspace(0, 1, n)[1:-1]:
+        p = np.asarray(a) + (np.asarray(b) - np.asarray(a)) * t
+        for (x0, x1, y0, y1) in _BLOCK:
+            if x0 <= p[0] <= x1 and y0 <= p[1] <= y1:
+                return False
+    return True
+
+def gauss_llr(x, mu_t, s_t, mu_pop, s_pop, eps=0.05, span=None):
+    """Robust log-likelihood ratio of a scalar cue: picker N(mu_t, s_t^2) vs. population N(mu_pop, s_pop^2 + s_t^2),
+    both mixed with a uniform outlier component (weight eps) over the cue range."""
+    span = span or 8 * s_pop
+    s0 = math.sqrt(s_pop ** 2 + s_t ** 2)
+    n1 = math.exp(-0.5 * ((x - mu_t) / s_t) ** 2) / (s_t * 2.5066); n0 = math.exp(-0.5 * ((x - mu_pop) / s0) ** 2) / (s0 * 2.5066)
+    return math.log((1 - eps) * n1 + eps / span) - math.log((1 - eps) * n0 + eps / span)
+
+class TargetModel:
+    """Cues of the picker accumulated while the identity is certain and the picker is isolated."""
+    def __init__(self):
+        self.hist = []; self.steps = []; self.app = []; self.h = []
+        self.t_last_obs = -1.0; self._cache = None; self._t_cache = -9.0
+    def add(self, tr, t, isolated):
+        if isolated:
+            self.hist.append((t, *tr.x, 1.0)); self.hist = self.hist[-3000:]
+            for (ts, l) in tr.steps:
+                if ts > (self.steps[-1][0] if self.steps else -1):
+                    self.steps.append((ts, l))
+        for (ta, a) in tr.app_obs:
+            if ta > self.t_last_obs and isolated:
+                self.app.append(a)
+        for (th, h) in tr.h_obs:
+            if th > self.t_last_obs and isolated:
+                self.h.append(h)
+        self.app = self.app[-150:]; self.h = self.h[-150:]
+        self.t_last_obs = t
+    def motion(self, t):
+        if t - self._t_cache > 1.0:
+            self._cache = PC.motion_features(types.SimpleNamespace(hist=self.hist, steps=self.steps), t, win=1e9); self._t_cache = t
+        return self._cache
+    def app_mean(self):
+        return np.mean(self.app, 0) if len(self.app) >= 3 else None
+    def height(self):
+        return float(np.median(self.h)) if len(self.h) >= 3 else None
+
+def evidence(tr, t_from, t, TM, use_motion, P=PARAMS):
+    """Sum of the cue log-likelihood ratios of a track after t_from, and the individual terms."""
+    llr = {}
+    if use_motion:
+        f = PC.motion_features(tr, t, win=60.0, t_from=t_from); fT = TM.motion(t)
+        for k in P["use_motion"]:
+            if f.get(k) and fT.get(k):
+                p = P["motion"][k]; (x, n), (xT, nT) = f[k], fT[k]
+                s = p["s_win"] * float(np.clip(math.sqrt(p["n_ref"] / max(n, 1)), 1.0, 3.0))
+                sT = p["s_win"] * float(np.clip(math.sqrt(p["n_ref"] / max(nT, 1)), 0.5, 3.0))
+                llr[k] = float(np.clip(gauss_llr(x, xT, math.sqrt(s * s + sT * sT), p["mu_pop"], p["s_pop"]), -3.0, 3.0))
+    am = TM.app_mean()
+    A = [a for (ta, a) in tr.app_obs if ta >= t_from]
+    if am is not None and len(A) >= 2:
+        d = float(np.median([np.linalg.norm(a - am) for a in A]))
+        llr["colour"] = float(np.clip(P["app"]["w0"] + P["app"]["w1"] * d, -4.0, 4.0))
+    hT = TM.height()
+    H = [h for (th, h) in tr.h_obs if th >= t_from]
+    if hT is not None and len(H) >= 2:
+        p = P["height"]; s = p["s_meas"] / math.sqrt(min(len(H), 10)) * 2.0
+        llr["height"] = float(np.clip(gauss_llr(float(np.median(H)), hT, max(s, 0.012), p["mu_pop"], p["s_pop"]), -3.0, 3.0))
+    return float(sum(llr.values())), llr
+
+class Base:
+    def __init__(self, use_motion=False):
+        self.tid = None; self.state = "ENROL"; self.confidence = 0.0; self.last_pos = None; self.last_vel = np.zeros(2)
+        self.n_events = 0; self.events = []; self.TM = TargetModel(); self.use_motion = use_motion; self.t_lost = None
+    def enrol(self, tracker, t, pose_est):
+        p0 = pose_est[:2] + 2.3 * np.array([math.cos(pose_est[2]), math.sin(pose_est[2])])
+        c = [tr for tr in tracker.tracks if np.linalg.norm(tr.pos - p0) < 0.9 and tr.hits >= 2]
+        if c:
+            tr = min(c, key=lambda q: np.linalg.norm(q.pos - p0))
+            if self.tid != tr.id:
+                self.tid = tr.id
+            self.TM.add(tr, t, True); self.last_pos = tr.pos.copy(); self.last_vel = tr.vel.copy()
+        self.state = "ENROL"
+    def target(self, tracker):
+        tr = tracker.get(self.tid) if self.tid is not None else None
+        if self.state in ("TRACK", "ENROL") and tr is not None:
+            return tr, "TRACK"
+        return (tr if self.state == "AMBIG" else None), ("AMBIG" if self.state == "AMBIG" else "LOST")
+    def isolated(self, tr, tracker, r=1.5):
+        return all(np.linalg.norm(o.pos - tr.pos) > r for o in tracker.tracks if o.id != tr.id and o.hits >= 3)
+    def keep(self, tr, tracker, t):
+        self.TM.add(tr, t, self.isolated(tr, tracker)); self.last_pos = tr.pos.copy(); self.last_vel = tr.vel.copy(); self.t_lost = None
+    def gaze_point(self, tracker, t):
+        tr = tracker.get(self.tid) if self.tid is not None else None
+        if tr is not None and self.state in ("TRACK", "ENROL"):
+            return tr.pos + 0.3 * tr.vel
+        return None
+
+class Fusion(Base):
+    """The proposed identification model (use_motion=True) and its ablation without motion cues (use_motion=False)."""
+    def update(self, tracker, t, pose_est, labeler, R):
+        if t < ENROL_END:
+            self.enrol(tracker, t, pose_est); return
+        if self.state == "ENROL":
+            self.state = "TRACK"
+        if self.state == "TRACK":
+            tr = tracker.get(self.tid)
+            if tr is None or t - tr.t_seen > 0.4:
+                self._start(tracker, t, "lost", labeler)
+            else:
+                close = [o for o in tracker.tracks if o.id != tr.id and o.hits >= 3 and np.linalg.norm(o.pos - tr.pos) < 0.8]
+                if close:
+                    self._start(tracker, t, "close", labeler)
+                else:
+                    self.keep(tr, tracker, t); self.confidence = 1.0
+        if self.state in ("AMBIG", "LOST"):
+            self._resolve(tracker, t, labeler)
+
+    def _start(self, tracker, t, kind, labeler):
+        self.state = "AMBIG"; self.t_ev = t; self.p_ev = self.last_pos.copy(); self.orig = self.tid; self.kind = kind
+        self.v_ev = self.last_vel.copy()
+        # was the picker isolated when the event started (no other person within 1.5 m)?
+        self.iso_ev = all(np.linalg.norm(o.pos - self.p_ev) > 1.5 for o in tracker.tracks if o.id != self.tid and o.hits >= 3)
+        tr = tracker.get(self.tid); self.missed = kind == "lost"; self.min_sep = 9.0
+        # tracks involved in the event: only a track that came close to the picker can have taken over its identity;
+        # every other track keeps its own identity by continuity of the laser tracker
+        self.involved = {o.id for o in tracker.tracks if o.id != self.tid and o.hits >= 3 and np.linalg.norm(o.pos - self.p_ev) < R_INV}
+        self.n_events += 1
+        self.ev = dict(t_event=round(t, 2), kind=kind, orig_label=labeler(tr.pos) if tr is not None else -2)
+
+    def _resolve(self, tracker, t, labeler):
+        P = PARAMS["prior"]; age = t - self.t_ev
+        R = min(0.8 + 1.5 * age, 8.0) if self.state == "AMBIG" else 30.0
+        o = tracker.get(self.orig)
+        o_vis = o is not None and t - o.t_seen <= 0.3
+        ref = o.pos if o_vis else self.p_ev
+        for c in tracker.tracks:
+            if c.id != self.orig and c.hits >= 3 and np.linalg.norm(c.pos - ref) < R_INV:
+                self.involved.add(c.id)
+        # candidates: the original track, the involved tracks and the tracks born after the event within reach
+        # once the picker is lost (no candidate for 4 s), every visible track is a candidate again, because the
+        # followed track may have carried a co-worker before the event
+        cands = [c for c in tracker.tracks if c.hits >= 3 and (c.id == self.orig or c.id in self.involved or
+                 (c.t0 >= self.t_ev - 0.5 and np.linalg.norm(c.pos - self.p_ev) < R) or self.state == "LOST")]
+        self.n_cands = len(cands)
+        if o is not None:
+            if not o_vis:
+                self.missed = True
+            for c in cands:
+                if c.id != o.id:
+                    self.min_sep = min(self.min_sep, float(np.linalg.norm(c.pos - o.pos)))
+        else:
+            self.missed = True
+        if not cands:
+            self.confidence = 0.0
+            if age > 4.0:
+                self.state = "LOST"
+            return
+        # prior masses from the calibrated swap probability of the laser tracker: the track that carried the picker
+        # keeps it with probability 1 - p_sw; the complementary mass is shared by the alternatives and by the null
+        # hypothesis "the picker is none of the candidates" (larger when the picker was not observed)
+        cont = []   # continuity hypotheses: the original track, or a track born where the picker was predicted to be
+        for c in cands:
+            ok = c.id == self.orig
+            if not ok and c.t0 >= self.t_ev - 0.5 and c.hist:
+                dtb = max(0.0, c.t0 - self.t_ev); pred = self.p_ev + self.v_ev * min(dtb, 2.0)
+                ok = bool(np.linalg.norm(np.array(c.hist[0][1:3]) - pred) < 0.7 + 0.7 * dtb)
+            cont.append(ok)
+        has_orig = any(c.id == self.orig for c in cands)
+        if has_orig:
+            p_sw = P["p_swap_near"] if (self.missed or self.min_sep < P["sep_thr"]) else P["p_swap_far"]
+        else:   # re-detection after an occlusion: as reliable as the encounter that preceded it
+            p_sw = P["p_swap_far"] if self.iso_ev else P["p_swap_near"]
+        n_c = sum(cont); n_alt = len(cands) - n_c
+        if n_c == 0:
+            p_sw = 1.0
+        q_null = Q_NULL_MISSED if self.missed else Q_NULL
+        w_null = p_sw * q_null if n_alt else p_sw
+        w = [(1.0 - p_sw) / n_c if k else p_sw * (1.0 - q_null) / n_alt for k in cont]
+        S, parts = [], []
+        for c, wc in zip(cands, w):
+            e, llr = evidence(c, self.t_ev, t, self.TM, self.use_motion)
+            S.append(math.log(wc) + e); parts.append(llr)
+        # posterior over "candidate i is the picker" and the null hypothesis
+        S = np.array(S); s0 = math.log(w_null); m = max(S.max(), s0)
+        Pp = np.exp(S - m) / (np.exp(S - m).sum() + math.exp(s0 - m))
+        b = int(np.argmax(Pp)); best = cands[b]; self.confidence = float(Pp[b])
+        thr = ETA0 - (ETA0 - ETA1) * min(1.0, age / T_ETA); ok_abs = True
+        separated = all(np.linalg.norm(best.pos - c.pos) > 0.9 for c in cands if c is not best)
+        self.gaze_cands = [c.id for c in sorted(cands, key=lambda c: -S[cands.index(c)])[:2]]
+        if Pp[b] >= thr and separated and ok_abs and age >= 0.5:
+            self.ev.update(t_resolved=round(t, 2), duration=round(age, 2), n_candidates=len(cands), posterior=round(float(Pp[b]), 3),
+                           chosen_label=labeler(best.pos), min_sep=round(self.min_sep, 3), orig_kept=int(best.id == self.orig),
+                           missed=int(self.missed), **{f"llr_{k}": round(v, 3) for k, v in parts[b].items()})
+            self.events.append(self.ev)
+            self.tid = best.id; self.state = "TRACK"; self.keep(best, tracker, t)
+
+    def gaze_point(self, tracker, t):
+        p = super().gaze_point(tracker, t)
+        if p is not None:
+            return p
+        if self.state == "AMBIG" and getattr(self, "gaze_cands", None):
+            ids = self.gaze_cands; tr = tracker.get(ids[int(t / 1.2) % len(ids)])
+            if tr is not None:
+                return tr.pos
+            return self.p_ev
+        return None
+
+class AppearanceReID(Base):
+    """Continual appearance re-identification: an online logistic classifier on the clothing-colour descriptor plus a
+    body-height likelihood; positives from the followed track, negatives from all other observed tracks."""
+    def __init__(self):
+        super().__init__(); self.clf = None; self.t_train = -9.0; self.neg = []
+    def score(self, tr, t):
+        A = [a for (ta, a) in tr.app_obs if ta >= t - 0.6]
+        if not A:
+            return None
+        if self.clf is None:
+            am = self.TM.app_mean()
+            if am is None:
+                return None
+            s = PARAMS["app"]["w0"] + PARAMS["app"]["w1"] * float(np.linalg.norm(A[-1] - am))
+        else:
+            p = float(self.clf.predict_proba(np.array(A[-1])[None])[0, 1]); p = min(max(p, 1e-3), 1 - 1e-3); s = math.log(p / (1 - p))
+        H = [h for (th, h) in tr.h_obs if th >= t - 0.6]; hT = self.TM.height()
+        if H and hT is not None:
+            pp = PARAMS["height"]; s += float(np.clip(gauss_llr(H[-1], hT, pp["s_meas"] * 1.5, pp["mu_pop"], pp["s_pop"]), -3, 3))
+        return 1 / (1 + math.exp(-s))
+    def train(self, tracker, t):
+        for tr in tracker.tracks:
+            if tr.id != self.tid:
+                self.neg += [a for (ta, a) in tr.app_obs if ta >= t - 2.0]
+        self.neg = self.neg[-400:]
+        if len(self.TM.app) >= 5 and len(self.neg) >= 5:
+            from sklearn.linear_model import LogisticRegression
+            X = np.array(list(self.TM.app[-150:]) + self.neg); y = np.r_[np.ones(len(self.TM.app[-150:])), np.zeros(len(self.neg))]
+            self.clf = LogisticRegression(C=1.0, max_iter=300, class_weight="balanced").fit(X, y)
+        self.t_train = t
+    def update(self, tracker, t, pose_est, labeler, R):
+        if t < ENROL_END:
+            self.enrol(tracker, t, pose_est); return
+        if t - self.t_train > 2.0:
+            self.train(tracker, t)
+        tr = tracker.get(self.tid) if self.tid is not None else None
+        sc = {o.id: self.score(o, t) for o in tracker.tracks if o.hits >= 3}
+        if tr is not None and t - tr.t_seen < 0.4:
+            s_cur = sc.get(tr.id)
+            better = [(s, o) for o in tracker.tracks if (s := sc.get(o.id)) is not None and o.id != tr.id]
+            if s_cur is not None and s_cur < 0.35 and better and max(better, key=lambda x: x[0])[0] > 0.65:
+                prev = tr.id; tr = max(better, key=lambda x: x[0])[1]; self.tid = tr.id; self.n_events += 1
+                self.events.append(dict(t_event=round(t, 2), kind="reid_switch", chosen_label=labeler(tr.pos)))
+            self.state = "TRACK"; self.confidence = 1.0 if s_cur is None else s_cur
+            self.TM.add(tr, t, (s_cur is None or s_cur > 0.5) and self.isolated(tr, tracker)); self.last_pos = tr.pos.copy(); self.last_vel = tr.vel.copy()
+            return
+        # the followed track is lost: re-identify among the observed tracks, else continue with the nearest track
+        if self.t_lost is None:
+            self.t_lost = t; self.n_events += 1
+        vis = [(s, o) for o in tracker.tracks if (s := sc.get(o.id)) is not None]
+        if vis and max(vis, key=lambda x: x[0])[0] >= 0.6:
+            o = max(vis, key=lambda x: x[0])[1]
+        else:
+            pred = self.last_pos + self.last_vel * min(t - self.t_lost, 1.0)
+            near = [o for o in tracker.tracks if o.hits >= 3 and np.linalg.norm(o.pos - pred) < 1.0]
+            o = min(near, key=lambda q: np.linalg.norm(q.pos - pred)) if near else None
+        if o is not None:
+            self.tid = o.id; self.state = "TRACK"; self.t_lost = None
+            self.events.append(dict(t_event=round(t, 2), kind="reacquire", chosen_label=labeler(o.pos)))
+        else:
+            self.state = "LOST"; self.confidence = 0.0
+
+class Boosting(Base):
+    """Online boosting over colour descriptor, body height, bearing deviation and position deviation from the
+    predicted target position (decision stumps, retrained every 2 s on a sliding sample buffer)."""
+    def __init__(self):
+        super().__init__(); self.clf = None; self.t_train = -9.0; self.X = []; self.y = []
+    def feat(self, tr, t, pose_est):
+        A = [a for (ta, a) in tr.app_obs if ta >= t - 0.6]
+        if not A:
+            return None
+        H = [h for (th, h) in tr.h_obs if th >= t - 1.0]
+        pred = self.last_pos + self.last_vel * 0.1 if self.last_pos is not None else tr.pos
+        b1 = math.atan2(tr.pos[1] - pose_est[1], tr.pos[0] - pose_est[0]); b0 = math.atan2(pred[1] - pose_est[1], pred[0] - pose_est[0])
+        return np.r_[A[-1], H[-1] if H else 0.0, float(bool(H)), abs((b1 - b0 + math.pi) % (2 * math.pi) - math.pi), np.linalg.norm(tr.pos - pred)]
+    def update(self, tracker, t, pose_est, labeler, R):
+        if t < ENROL_END:
+            self.enrol(tracker, t, pose_est)
+            tr = tracker.get(self.tid) if self.tid is not None else None
+            if tr is not None:
+                f = self.feat(tr, t, pose_est)
+                if f is not None:
+                    self.X.append(f); self.y.append(1)
+            return
+        F = {o.id: self.feat(o, t, pose_est) for o in tracker.tracks if o.hits >= 3}
+        if t - self.t_train > 2.0 and sum(self.y) >= 5 and len(self.y) - sum(self.y) >= 5:
+            from sklearn.ensemble import AdaBoostClassifier
+            self.clf = AdaBoostClassifier(n_estimators=40).fit(np.array(self.X[-600:]), np.array(self.y[-600:])); self.t_train = t
+        sc = {}
+        if self.clf is not None:
+            for i, f in F.items():
+                if f is not None:
+                    sc[i] = float(self.clf.predict_proba(f[None])[0, 1])
+        else:                                                        # before training: distance to the enrolment template
+            am = self.TM.app_mean()
+            for i, f in F.items():
+                if f is not None and am is not None:
+                    s = PARAMS["app"]["w0"] + PARAMS["app"]["w1"] * float(np.linalg.norm(f[:30] - am)); sc[i] = 1 / (1 + math.exp(-s))
+        tr = tracker.get(self.tid) if self.tid is not None else None
+        cur_ok = tr is not None and t - tr.t_seen < 0.4
+        if sc:
+            bi = max(sc, key=sc.get)
+            s_cur = sc.get(self.tid, None)
+            if (not cur_ok and sc[bi] > 0.5) or (cur_ok and s_cur is not None and bi != self.tid and sc[bi] > 0.5 and sc[bi] > s_cur + 0.2):
+                self.tid = bi; tr = tracker.get(bi); cur_ok = True; self.n_events += 1
+                self.events.append(dict(t_event=round(t, 2), kind="boost_switch", chosen_label=labeler(tr.pos)))
+        if not cur_ok:
+            if self.t_lost is None:
+                self.t_lost = t
+            pred = self.last_pos + self.last_vel * min(t - self.t_lost, 1.0)
+            near = [o for o in tracker.tracks if o.hits >= 3 and np.linalg.norm(o.pos - pred) < 1.0]
+            if near:
+                tr = min(near, key=lambda q: np.linalg.norm(q.pos - pred)); self.tid = tr.id; cur_ok = True
+        if cur_ok:
+            self.state = "TRACK"; self.confidence = sc.get(self.tid, 1.0); self.last_pos = tr.pos.copy(); self.last_vel = tr.vel.copy(); self.t_lost = None
+            for i, f in F.items():                                      # online training samples
+                if f is not None:
+                    self.X.append(f); self.y.append(int(i == self.tid))
+            self.X = self.X[-600:]; self.y = self.y[-600:]
+            self.TM.add(tr, t, self.isolated(tr, tracker))
+        else:
+            self.state = "LOST"; self.confidence = 0.0
+
+class PositionGate(Base):
+    """Identity from laser-track continuity only; a lost track is replaced by the nearest track inside a growing gate."""
+    def update(self, tracker, t, pose_est, labeler, R):
+        if t < ENROL_END:
+            self.enrol(tracker, t, pose_est); return
+        tr = tracker.get(self.tid) if self.tid is not None else None
+        if tr is not None and t - tr.t_seen < 0.4:
+            self.state = "TRACK"; self.keep(tr, tracker, t); self.confidence = 1.0; return
+        if self.t_lost is None:
+            self.t_lost = t; self.n_events += 1
+        dt = t - self.t_lost; pred = self.last_pos + self.last_vel * min(dt, 1.0)
+        near = [o for o in tracker.tracks if o.hits >= 3 and np.linalg.norm(o.pos - pred) < min(0.6 + 0.6 * dt, 3.0)]
+        if near:
+            o = min(near, key=lambda q: np.linalg.norm(q.pos - pred)); self.tid = o.id; self.state = "TRACK"; self.t_lost = None
+            self.events.append(dict(t_event=round(t, 2), kind="reacquire", chosen_label=labeler(o.pos)))
+        else:
+            self.state = "LOST"; self.confidence = 0.0
+
+class Oracle(Base):
+    """Ground-truth identity (data collection only)."""
+    def update(self, tracker, t, pose_est, labeler, R):
+        c = [tr for tr in tracker.tracks if tr.hits >= 3 and labeler(tr.pos) == 0]
+        if c:
+            tr = min(c, key=lambda q: abs(q.t_seen - t)); self.tid = tr.id; self.state = "TRACK"; self.keep(tr, tracker, t); self.confidence = 1.0
+        else:
+            self.state = "LOST"; self.confidence = 0.0
+
+def make(kind, use_motion):
+    return {"fusion": lambda: Fusion(use_motion), "appearance": AppearanceReID, "boost": Boosting,
+            "position": PositionGate, "oracle": Oracle}[kind]()

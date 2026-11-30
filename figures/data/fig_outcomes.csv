@@ -1,0 +1,8 @@
+method,n,success,not_done_or_too_far,contact,final_wrong,final_none,label
+PROPOSED,45,13,0,1,15,16,Proposed method
+NO_SKEL,45,15,0,3,13,14,Proposed w/o skeleton
+RULE_INTENT,45,9,1,1,20,14,"Proposed, rule intention"
+NO_HOLD,45,15,1,4,18,7,Proposed w/o hold
+APP_REID,45,17,0,5,15,8,Appearance re-ID
+BOOST,45,15,0,6,17,7,Online boosting
+POS_GATE,45,3,1,5,19,17,Position gating

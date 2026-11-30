@@ -1,0 +1,118 @@
+<?xml version="1.0"?>
+<!-- Picker-assistant robot: four-wheel skid-steer base (0.50 x 0.40 m), planar 2D laser scanner, cargo basket,
+     front mast with a 7-inch task display and, above the display, an RGB-D camera on a pan-tilt head
+     (pan 360 deg continuous, tilt +-30 deg). -->
+<robot name="picker_assistant_robot">
+  <material name="body"><color rgba="0.25 0.27 0.30 1"/></material>
+  <material name="black"><color rgba="0.05 0.05 0.05 1"/></material>
+  <material name="basket"><color rgba="0.85 0.55 0.10 1"/></material>
+  <material name="screen"><color rgba="0.10 0.45 0.85 1"/></material>
+  <material name="metal"><color rgba="0.60 0.62 0.65 1"/></material>
+
+  <link name="base_footprint"/>
+  <link name="base_link">
+    <visual><geometry><box size="0.50 0.40 0.15"/></geometry><material name="body"/></visual>
+    <collision><geometry><box size="0.50 0.40 0.15"/></geometry></collision>
+    <inertial><mass value="12.0"/><inertia ixx="0.18" ixy="0" ixz="0" iyy="0.27" iyz="0" izz="0.41"/></inertial>
+  </link>
+  <joint name="base_joint" type="fixed"><parent link="base_footprint"/><child link="base_link"/><origin xyz="0 0 0.13"/></joint>
+
+  <!-- wheels -->
+  <link name="wheel_fl"><visual><origin rpy="1.5708 0 0"/><geometry><cylinder length="0.05" radius="0.065"/></geometry><material name="black"/></visual>
+    <collision><origin rpy="1.5708 0 0"/><geometry><cylinder length="0.05" radius="0.065"/></geometry></collision>
+    <inertial><mass value="0.5"/><inertia ixx="0.0006" ixy="0" ixz="0" iyy="0.0011" iyz="0" izz="0.0006"/></inertial></link>
+  <joint name="wheel_fl_joint" type="continuous"><parent link="base_link"/><child link="wheel_fl"/><origin xyz="0.17 0.195 -0.065"/><axis xyz="0 1 0"/></joint>
+  <link name="wheel_fr"><visual><origin rpy="1.5708 0 0"/><geometry><cylinder length="0.05" radius="0.065"/></geometry><material name="black"/></visual>
+    <collision><origin rpy="1.5708 0 0"/><geometry><cylinder length="0.05" radius="0.065"/></geometry></collision>
+    <inertial><mass value="0.5"/><inertia ixx="0.0006" ixy="0" ixz="0" iyy="0.0011" iyz="0" izz="0.0006"/></inertial></link>
+  <joint name="wheel_fr_joint" type="continuous"><parent link="base_link"/><child link="wheel_fr"/><origin xyz="0.17 -0.195 -0.065"/><axis xyz="0 1 0"/></joint>
+  <link name="wheel_rl"><visual><origin rpy="1.5708 0 0"/><geometry><cylinder length="0.05" radius="0.065"/></geometry><material name="black"/></visual>
+    <collision><origin rpy="1.5708 0 0"/><geometry><cylinder length="0.05" radius="0.065"/></geometry></collision>
+    <inertial><mass value="0.5"/><inertia ixx="0.0006" ixy="0" ixz="0" iyy="0.0011" iyz="0" izz="0.0006"/></inertial></link>
+  <joint name="wheel_rl_joint" type="continuous"><parent link="base_link"/><child link="wheel_rl"/><origin xyz="-0.17 0.195 -0.065"/><axis xyz="0 1 0"/></joint>
+  <link name="wheel_rr"><visual><origin rpy="1.5708 0 0"/><geometry><cylinder length="0.05" radius="0.065"/></geometry><material name="black"/></visual>
+    <collision><origin rpy="1.5708 0 0"/><geometry><cylinder length="0.05" radius="0.065"/></geometry></collision>
+    <inertial><mass value="0.5"/><inertia ixx="0.0006" ixy="0" ixz="0" iyy="0.0011" iyz="0" izz="0.0006"/></inertial></link>
+  <joint name="wheel_rr_joint" type="continuous"><parent link="base_link"/><child link="wheel_rr"/><origin xyz="-0.17 -0.195 -0.065"/><axis xyz="0 1 0"/></joint>
+
+  <!-- cargo basket on four posts; its bottom (0.33 m) is above the laser scan plane (0.225 m) -->
+  <link name="basket"><visual><geometry><box size="0.36 0.36 0.25"/></geometry><material name="basket"/></visual>
+    <collision><geometry><box size="0.36 0.36 0.25"/></geometry></collision>
+    <visual><origin xyz="0.165 0.165 -0.185"/><geometry><box size="0.02 0.02 0.12"/></geometry><material name="metal"/></visual>
+    <visual><origin xyz="0.165 -0.165 -0.185"/><geometry><box size="0.02 0.02 0.12"/></geometry><material name="metal"/></visual>
+    <visual><origin xyz="-0.165 0.165 -0.185"/><geometry><box size="0.02 0.02 0.12"/></geometry><material name="metal"/></visual>
+    <visual><origin xyz="-0.165 -0.165 -0.185"/><geometry><box size="0.02 0.02 0.12"/></geometry><material name="metal"/></visual>
+    <inertial><mass value="1.0"/><inertia ixx="0.016" ixy="0" ixz="0" iyy="0.016" iyz="0" izz="0.022"/></inertial></link>
+  <joint name="basket_joint" type="fixed"><parent link="base_link"/><child link="basket"/><origin xyz="-0.06 0 0.325"/></joint>
+
+  <!-- front mast (top at 1.05 m) -->
+  <link name="mast"><visual><geometry><box size="0.04 0.04 0.84"/></geometry><material name="metal"/></visual>
+    <inertial><mass value="0.6"/><inertia ixx="0.035" ixy="0" ixz="0" iyy="0.035" iyz="0" izz="0.0002"/></inertial></link>
+  <joint name="mast_joint" type="fixed"><parent link="base_link"/><child link="mast"/><origin xyz="0.20 0 0.495"/></joint>
+
+  <!-- 7-inch task display, facing forward (towards the picker) -->
+  <link name="display"><visual><geometry><box size="0.02 0.17 0.11"/></geometry><material name="screen"/></visual>
+    <inertial><mass value="0.3"/><inertia ixx="0.001" ixy="0" ixz="0" iyy="0.0003" iyz="0" izz="0.0007"/></inertial></link>
+  <joint name="display_joint" type="fixed"><parent link="mast"/><child link="display"/><origin rpy="0 -0.20 0" xyz="0.03 0 0.36"/></joint>
+
+  <!-- pan-tilt head above the display -->
+  <link name="pan_base"><visual><geometry><cylinder length="0.03" radius="0.035"/></geometry><material name="black"/></visual>
+    <inertial><mass value="0.1"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <joint name="pan_base_joint" type="fixed"><parent link="mast"/><child link="pan_base"/><origin xyz="0 0 0.435"/></joint>
+  <link name="pan_link"><visual><origin xyz="0 0 0.025"/><geometry><box size="0.05 0.06 0.05"/></geometry><material name="black"/></visual>
+    <inertial><mass value="0.1"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <joint name="pan_joint" type="continuous"><parent link="pan_base"/><child link="pan_link"/><origin xyz="0 0 0.015"/><axis xyz="0 0 1"/></joint>
+  <link name="camera_link"><visual><geometry><box size="0.025 0.09 0.025"/></geometry><material name="black"/></visual>
+    <inertial><mass value="0.1"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial></link>
+  <joint name="tilt_joint" type="revolute"><parent link="pan_link"/><child link="camera_link"/><origin xyz="0.01 0 0.06"/><axis xyz="0 1 0"/>
+    <limit lower="-0.5236" upper="0.5236" effort="5" velocity="2"/></joint>
+  <link name="camera_optical"/>
+  <joint name="camera_optical_joint" type="fixed"><parent link="camera_link"/><child link="camera_optical"/><origin rpy="-1.5708 0 -1.5708"/></joint>
+
+  <!-- planar laser scanner (RPLIDAR A2 class: 720 samples per revolution, 0.5 deg), 0.225 m above the floor -->
+  <link name="lidar_link"><visual><geometry><cylinder length="0.04" radius="0.035"/></geometry><material name="black"/></visual>
+    <inertial><mass value="0.2"/><inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/></inertial></link>
+  <joint name="lidar_joint" type="fixed"><parent link="base_link"/><child link="lidar_link"/><origin xyz="0.19 0 0.095"/></joint>
+
+  <!-- the planar drive sets the body twist; frictionless wheels so that wheel-ground friction does not resist turning
+       (with friction the four fixed wheels skid laterally and the base turned at only 0.2-0.5 of the commanded rate) -->
+  <gazebo reference="base_link"><material>Gazebo/DarkGrey</material></gazebo>
+  <gazebo reference="wheel_fl"><material>Gazebo/Black</material><mu1>0.0</mu1><mu2>0.0</mu2></gazebo>
+  <gazebo reference="wheel_fr"><material>Gazebo/Black</material><mu1>0.0</mu1><mu2>0.0</mu2></gazebo>
+  <gazebo reference="wheel_rl"><material>Gazebo/Black</material><mu1>0.0</mu1><mu2>0.0</mu2></gazebo>
+  <gazebo reference="wheel_rr"><material>Gazebo/Black</material><mu1>0.0</mu1><mu2>0.0</mu2></gazebo>
+  <gazebo reference="basket"><material>Gazebo/Orange</material></gazebo>
+  <gazebo reference="display"><material>Gazebo/Blue</material></gazebo>
+  <gazebo reference="mast"><material>Gazebo/Grey</material></gazebo>
+  <gazebo reference="pan_base"><material>Gazebo/Black</material></gazebo>
+  <gazebo reference="pan_link"><material>Gazebo/Black</material></gazebo>
+  <gazebo reference="camera_link"><material>Gazebo/Black</material></gazebo>
+  <gazebo reference="lidar_link"><material>Gazebo/Black</material>
+    <sensor name="lidar" type="ray"><update_rate>10</update_rate>
+      <ray><scan><horizontal><samples>720</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal></scan>
+        <range><min>0.12</min><max>8.0</max><resolution>0.01</resolution></range>
+        <noise><type>gaussian</type><mean>0</mean><stddev>0.01</stddev></noise></ray>
+      <plugin filename="liblaser_scan_publisher.so" name="lidar_plugin"><frame_name>lidar_link</frame_name></plugin>
+    </sensor>
+  </gazebo>
+  <!-- RGB-D camera (RealSense D435 class): 640 x 480, 87 deg horizontal field of view, depth 0.2-8 m -->
+  <gazebo reference="camera_link">
+    <sensor name="depth_camera" type="depth"><update_rate>10</update_rate>
+      <camera><horizontal_fov>1.5184</horizontal_fov><image><width>640</width><height>480</height><format>R8G8B8</format></image>
+        <clip><near>0.2</near><far>30.0</far></clip><noise><type>gaussian</type><mean>0</mean><stddev>0.005</stddev></noise></camera>
+      <plugin filename="libgazebo_ros_camera.so" name="camera_plugin">
+        <camera_name>camera</camera_name><frame_name>camera_optical</frame_name><min_depth>0.2</min_depth><max_depth>8.0</max_depth>
+      </plugin>
+    </sensor>
+  </gazebo>
+  <gazebo>
+    <plugin filename="libpan_tilt_controller.so" name="pan_tilt"><pan_joint>pan_joint</pan_joint><tilt_joint>tilt_joint</tilt_joint>
+      <pan_rate>2.5</pan_rate><tilt_rate>1.5</tilt_rate><tilt_limit>0.5236</tilt_limit></plugin>
+    <!-- The kinematic base follows /cmd_vel exactly; on the physical robot the same interface (/cmd_vel, /odom)
+         is served by the four-wheel skid-steer driver. -->
+    <plugin filename="libgazebo_ros_planar_move.so" name="base_motion"><update_rate>50</update_rate><publish_rate>20</publish_rate>
+      <publish_odom>true</publish_odom><publish_odom_tf>true</publish_odom_tf><odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <covariance_x>0.0001</covariance_x><covariance_y>0.0001</covariance_y><covariance_yaw>0.0001</covariance_yaw></plugin>
+  </gazebo>
+</robot>

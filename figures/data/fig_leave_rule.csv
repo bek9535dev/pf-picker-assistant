@@ -1,0 +1,2 @@
+method,onsets,detected,miss_rate,delay_median,delay_p90,false_starts_per_h,work_h
+speed-distance rule,780,759,0.027,2.6,7.7,79.35,4.92

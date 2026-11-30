@@ -1,0 +1,25 @@
+Scenario,Method,Correct,Wrong,Uncertain,Lost,Wrong switches/h
+S1,Proposed method,70.7,3.4,24.2,1.8,69.4
+,Proposed w/o skeleton,70.6,3.0,24.6,1.8,62.9
+,Proposed w/o motion cues,70.9,3.2,24.1,1.8,66.1
+,Appearance re-ID,83.9,6.4,0.0,9.7,81.3
+,Online boosting,77.0,13.9,0.0,9.1,120.3
+,Position gating,45.0,15.0,0.0,40.0,139.9
+S2,Proposed method,39.6,6.4,37.7,16.3,64.2
+,Proposed w/o skeleton,38.8,5.3,40.2,15.8,51.8
+,Proposed w/o motion cues,38.9,6.3,37.1,17.7,63.1
+,Appearance re-ID,59.4,29.6,0.0,11.1,245.7
+,Online boosting,69.3,24.7,0.0,6.0,166.8
+,Position gating,36.1,19.4,0.0,44.5,180.3
+S3,Proposed method,55.0,4.7,32.5,7.8,49.0
+,Proposed w/o skeleton,52.3,5.2,33.0,9.4,52.3
+,Proposed w/o motion cues,56.5,3.7,33.2,6.6,44.5
+,Appearance re-ID,64.3,22.8,0.0,12.9,181.4
+,Online boosting,72.2,22.4,0.0,5.3,152.4
+,Position gating,44.5,10.6,0.0,44.8,99.0
+all,Proposed method,55.3,4.8,31.4,8.5,60.9
+,Proposed w/o skeleton,54.1,4.5,32.5,8.9,55.8
+,Proposed w/o motion cues,55.6,4.4,31.4,8.6,58.0
+,Appearance re-ID,69.3,19.4,0.0,11.2,168.4
+,Online boosting,72.9,20.3,0.0,6.8,146.2
+,Position gating,41.9,15.0,0.0,43.1,139.6

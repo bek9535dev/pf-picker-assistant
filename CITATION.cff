@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Uncertainty-aware person following for a picker-assistant robot (code and data)"
+authors:
+  - family-names: "Asqaraliyev"
+    given-names: "Odilbek Ulug'bek o'g'li"
+    affiliation: "Tashkent University of Information Technologies named after Muhammad al-Khwarizmi"
+    orcid: "https://orcid.org/0009-0003-7363-4485"
+  - family-names: "Abdumalikov"
+    given-names: "Akmal Abduxoliq o'g'li"
+    affiliation: "Jizzakh Branch of the National University of Uzbekistan named after Mirzo Ulugbek"
+    orcid: "https://orcid.org/0000-0001-5432-8632"
+  - family-names: "Norqo'ziyev"
+    given-names: "Quvonchbek Komiljon o'g'li"
+    affiliation: "Jizzakh Branch of the National University of Uzbekistan named after Mirzo Ulugbek"
+    orcid: "https://orcid.org/0009-0000-3500-5926"
+    email: "quvonchbek9535@gmail.com"
+version: "1.0.0"
+date-released: "2026-11-29"
+license: MIT
+repository-code: "https://github.com/bek9535dev/pf-picker-assistant"

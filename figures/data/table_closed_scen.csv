@@ -1,0 +1,9 @@
+,Success (%),Wrong-following (s)
+Method,S1,S2,S3,S1,S2,S3
+Proposed method,40,27,20,46,48,61
+Proposed w/o skeleton,53,33,13,36,44,54
+"Proposed, rule intention",47,7,7,38,59,75
+Proposed w/o hold state,40,33,27,41,57,59
+Appearance re-ID,47,20,47,60,118,124
+Online boosting,40,27,33,63,104,99
+Position gating,0,7,13,109,110,101

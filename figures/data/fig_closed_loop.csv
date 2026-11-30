@@ -1,0 +1,29 @@
+method,label,metric,mean,ci_lo,ci_hi,p_holm_vs_proposed,n_episodes
+PROPOSED,Proposed method,wrong_t,51.9244,38.9096,66.18,,45
+PROPOSED,Proposed method,n_wrong_switch,3.1333,2.7778,3.5111,,45
+PROPOSED,Proposed method,success,28.89,22.220000000000002,37.78,,45
+PROPOSED,Proposed method,contact,2.22,0.0,6.67,,45
+NO_SKEL,Proposed w/o skeleton,wrong_t,44.3333,34.4778,57.5556,0.9050655453033992,45
+NO_SKEL,Proposed w/o skeleton,n_wrong_switch,2.9556,2.2,3.7111,0.844650413445157,45
+NO_SKEL,Proposed w/o skeleton,success,33.33,22.220000000000002,42.22,1.0,45
+NO_SKEL,Proposed w/o skeleton,contact,6.67,2.22,11.110000000000001,1.0,45
+RULE_INTENT,"Proposed, rule intention",wrong_t,57.2289,41.3133,68.2311,0.9050655453033992,45
+RULE_INTENT,"Proposed, rule intention",n_wrong_switch,2.7333,2.2889,3.1556,0.844650413445157,45
+RULE_INTENT,"Proposed, rule intention",success,20.0,13.33,26.669999999999998,1.0,45
+RULE_INTENT,"Proposed, rule intention",contact,2.22,0.0,6.67,1.0,45
+NO_HOLD,Proposed w/o hold,wrong_t,52.5178,39.5867,66.6822,0.9050655453033992,45
+NO_HOLD,Proposed w/o hold,n_wrong_switch,3.5556,3.0889,4.0228,0.844650413445157,45
+NO_HOLD,Proposed w/o hold,success,33.33,24.44,42.22,1.0,45
+NO_HOLD,Proposed w/o hold,contact,8.89,2.22,15.559999999999999,1.0,45
+APP_REID,Appearance re-ID,wrong_t,100.5578,84.1089,120.0267,0.0012711428930742,45
+APP_REID,Appearance re-ID,n_wrong_switch,8.6,7.4444,9.7556,3.193751066551975e-07,45
+APP_REID,Appearance re-ID,success,37.78,28.89,46.67,1.0,45
+APP_REID,Appearance re-ID,contact,11.110000000000001,4.44,17.78,1.0,45
+BOOST,Online boosting,wrong_t,88.7378,79.0067,96.0556,0.001174657923002,45
+BOOST,Online boosting,n_wrong_switch,10.8889,9.2889,12.6667,9.208730292747767e-08,45
+BOOST,Online boosting,success,33.33,20.0,44.440000000000005,1.0,45
+BOOST,Online boosting,contact,13.33,2.22,28.89,0.75,45
+POS_GATE,Position gating,wrong_t,106.5111,103.2539,109.6689,5.269555458653485e-07,45
+POS_GATE,Position gating,n_wrong_switch,7.6444,6.4222,8.7333,3.3728794907558186e-07,45
+POS_GATE,Position gating,success,6.67,0.0,15.559999999999999,0.07763671875,45
+POS_GATE,Position gating,contact,11.110000000000001,2.22,22.220000000000002,1.0,45

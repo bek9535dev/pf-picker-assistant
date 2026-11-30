@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+plugin/build/
+models/people/meshes/
+models/people/meshes_v2/
+worlds/
+dataset*/
+results_v2/eval/
+logs/
+*.aux
+*.log
+*.synctex.gz

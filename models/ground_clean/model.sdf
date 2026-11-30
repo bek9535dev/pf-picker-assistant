@@ -1,0 +1,1 @@
+<?xml version="1.0"?><sdf version="1.6"><model name="ground_clean"><static>true</static><link name="l"><visual name="v"><geometry><mesh><uri>model://ground_clean/meshes/ground_clean_visual.DAE</uri></mesh></geometry></visual></link></model></sdf>

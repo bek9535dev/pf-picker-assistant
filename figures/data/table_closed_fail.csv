@@ -1,0 +1,8 @@
+Method,Success,Not done,Contact,Ends with other,Ends with none,Too far,Any contact
+Proposed method,13,0,1,15,16,0,1
+Proposed w/o skeleton,15,0,3,13,14,0,3
+"Proposed, rule intention",9,0,1,20,14,1,1
+Proposed w/o hold state,15,1,4,18,7,0,4
+Appearance re-id.,17,0,5,15,8,0,5
+Online boosting,15,0,6,17,7,0,6
+Position gating,3,1,5,19,17,0,5

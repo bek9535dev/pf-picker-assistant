@@ -1,0 +1,267 @@
+{
+ "cv": "clip",
+ "threshold": 0.8,
+ "sessions": 144,
+ "steps": 244359,
+ "auc": 0.9174,
+ "model": {
+  "onsets": 780,
+  "detected": 772,
+  "miss_rate": 0.01,
+  "delay_median": 2.4,
+  "delay_p90": 5.3,
+  "false_starts_per_h": 52.49,
+  "work_h": 4.92
+ },
+ "rule": {
+  "onsets": 780,
+  "detected": 759,
+  "miss_rate": 0.027,
+  "delay_median": 2.6,
+  "delay_p90": 7.7,
+  "false_starts_per_h": 79.35,
+  "work_h": 4.92
+ },
+ "per_pick_clip": {
+  "picking_02_06": {
+   "auc": 0.9176,
+   "model": {
+    "onsets": 147,
+    "detected": 145,
+    "miss_rate": 0.014,
+    "delay_median": 2.3,
+    "delay_p90": 6.38,
+    "false_starts_per_h": 69.01,
+    "work_h": 0.99
+   },
+   "rule": {
+    "onsets": 147,
+    "detected": 144,
+    "miss_rate": 0.02,
+    "delay_median": 2.6,
+    "delay_p90": 7.5,
+    "false_starts_per_h": 91.34,
+    "work_h": 0.99
+   }
+  },
+  "picking_13_29": {
+   "auc": 0.9207,
+   "model": {
+    "onsets": 123,
+    "detected": 122,
+    "miss_rate": 0.008,
+    "delay_median": 2.3,
+    "delay_p90": 6.0,
+    "false_starts_per_h": 53.57,
+    "work_h": 0.75
+   },
+   "rule": {
+    "onsets": 123,
+    "detected": 117,
+    "miss_rate": 0.049,
+    "delay_median": 2.6,
+    "delay_p90": 8.04,
+    "false_starts_per_h": 96.43,
+    "work_h": 0.75
+   }
+  },
+  "picking_14_20": {
+   "auc": 0.9168,
+   "model": {
+    "onsets": 133,
+    "detected": 132,
+    "miss_rate": 0.008,
+    "delay_median": 2.4,
+    "delay_p90": 4.46,
+    "false_starts_per_h": 57.76,
+    "work_h": 0.83
+   },
+   "rule": {
+    "onsets": 133,
+    "detected": 127,
+    "miss_rate": 0.045,
+    "delay_median": 2.6,
+    "delay_p90": 7.0,
+    "false_starts_per_h": 73.4,
+    "work_h": 0.83
+   }
+  },
+  "picking_15_06": {
+   "auc": 0.9329,
+   "model": {
+    "onsets": 170,
+    "detected": 169,
+    "miss_rate": 0.006,
+    "delay_median": 2.4,
+    "delay_p90": 6.5,
+    "false_starts_per_h": 33.02,
+    "work_h": 1.03
+   },
+   "rule": {
+    "onsets": 170,
+    "detected": 167,
+    "miss_rate": 0.018,
+    "delay_median": 2.6,
+    "delay_p90": 9.9,
+    "false_starts_per_h": 70.89,
+    "work_h": 1.03
+   }
+  },
+  "picking_15_07": {
+   "auc": 0.9336,
+   "model": {
+    "onsets": 114,
+    "detected": 111,
+    "miss_rate": 0.026,
+    "delay_median": 2.4,
+    "delay_p90": 3.3,
+    "false_starts_per_h": 36.33,
+    "work_h": 0.77
+   },
+   "rule": {
+    "onsets": 114,
+    "detected": 111,
+    "miss_rate": 0.026,
+    "delay_median": 2.5,
+    "delay_p90": 6.5,
+    "false_starts_per_h": 83.04,
+    "work_h": 0.77
+   }
+  },
+  "picking_69_71": {
+   "auc": 0.871,
+   "model": {
+    "onsets": 93,
+    "detected": 93,
+    "miss_rate": 0.0,
+    "delay_median": 2.4,
+    "delay_p90": 4.84,
+    "false_starts_per_h": 72.52,
+    "work_h": 0.55
+   },
+   "rule": {
+    "onsets": 93,
+    "detected": 93,
+    "miss_rate": 0.0,
+    "delay_median": 2.5,
+    "delay_p90": 7.26,
+    "false_starts_per_h": 54.39,
+    "work_h": 0.55
+   }
+  }
+ },
+ "sweep": [
+  {
+   "threshold": 0.3,
+   "onsets": 780,
+   "detected": 780,
+   "miss_rate": 0.0,
+   "delay_median": 0.8,
+   "delay_p90": 1.7,
+   "false_starts_per_h": 452.28,
+   "work_h": 4.92
+  },
+  {
+   "threshold": 0.4,
+   "onsets": 780,
+   "detected": 779,
+   "miss_rate": 0.001,
+   "delay_median": 1.3,
+   "delay_p90": 2.1,
+   "false_starts_per_h": 356.45,
+   "work_h": 4.92
+  },
+  {
+   "threshold": 0.5,
+   "onsets": 780,
+   "detected": 779,
+   "miss_rate": 0.001,
+   "delay_median": 1.6,
+   "delay_p90": 2.5,
+   "false_starts_per_h": 239.06,
+   "work_h": 4.92
+  },
+  {
+   "threshold": 0.6,
+   "onsets": 780,
+   "detected": 779,
+   "miss_rate": 0.001,
+   "delay_median": 1.8,
+   "delay_p90": 3.0,
+   "false_starts_per_h": 137.13,
+   "work_h": 4.92
+  },
+  {
+   "threshold": 0.7,
+   "onsets": 780,
+   "detected": 777,
+   "miss_rate": 0.004,
+   "delay_median": 2.1,
+   "delay_p90": 4.0,
+   "false_starts_per_h": 78.53,
+   "work_h": 4.92
+  },
+  {
+   "threshold": 0.8,
+   "onsets": 780,
+   "detected": 772,
+   "miss_rate": 0.01,
+   "delay_median": 2.4,
+   "delay_p90": 5.3,
+   "false_starts_per_h": 52.49,
+   "work_h": 4.92
+  },
+  {
+   "threshold": 0.85,
+   "onsets": 780,
+   "detected": 762,
+   "miss_rate": 0.023,
+   "delay_median": 2.6,
+   "delay_p90": 6.29,
+   "false_starts_per_h": 34.18,
+   "work_h": 4.92
+  },
+  {
+   "threshold": 0.9,
+   "onsets": 780,
+   "detected": 753,
+   "miss_rate": 0.035,
+   "delay_median": 2.9,
+   "delay_p90": 7.38,
+   "false_starts_per_h": 21.77,
+   "work_h": 4.92
+  },
+  {
+   "threshold": 0.95,
+   "onsets": 780,
+   "detected": 695,
+   "miss_rate": 0.109,
+   "delay_median": 3.2,
+   "delay_p90": 8.6,
+   "false_starts_per_h": 10.99,
+   "work_h": 4.92
+  }
+ ],
+ "features": [
+  "sp",
+  "sp05",
+  "acc",
+  "disp1",
+  "disp2",
+  "radial",
+  "d_robot",
+  "leg_mean",
+  "leg_std",
+  "t_still",
+  "yaw_robot",
+  "yaw_vel",
+  "yaw_rate",
+  "lean",
+  "hip_rel",
+  "wrist_up",
+  "reach",
+  "knee",
+  "sk_age",
+  "d_face"
+ ]
+}

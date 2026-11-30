@@ -1,0 +1,82 @@
+{
+ "standing_77_02": {
+  "trial": "77_02",
+  "start": 3.0,
+  "duration": 4.6999812,
+  "heading_deg": -92.27081782994821,
+  "frame_time": 0.0083333,
+  "kind": "standing"
+ },
+ "standing_82_08": {
+  "trial": "82_08",
+  "start": 2.6,
+  "duration": 5.3999784,
+  "heading_deg": 91.54765003852447,
+  "frame_time": 0.0083333,
+  "kind": "standing"
+ },
+ "talking_18_08": {
+  "trial": "18_08",
+  "start": 1.0,
+  "duration": 13.999944,
+  "heading_deg": 173.7237613531012,
+  "frame_time": 0.0083333,
+  "kind": "talking"
+ },
+ "talking_19_08": {
+  "trial": "19_08",
+  "start": 1.0,
+  "duration": 13.999944,
+  "heading_deg": -0.6800748016991085,
+  "frame_time": 0.0083333,
+  "kind": "talking"
+ },
+ "picking_15_06": {
+  "trial": "15_06",
+  "start": 1.0,
+  "duration": 8.999964,
+  "heading_deg": 1.54415816344431,
+  "frame_time": 0.0083333,
+  "kind": "picking"
+ },
+ "picking_15_07": {
+  "trial": "15_07",
+  "start": 0.9,
+  "duration": 8.999964,
+  "heading_deg": 0.3358016092390004,
+  "frame_time": 0.0083333,
+  "kind": "picking"
+ },
+ "picking_02_06": {
+  "trial": "02_06",
+  "start": 11.4,
+  "duration": 6.999972,
+  "heading_deg": 26.95893954515111,
+  "frame_time": 0.0083333,
+  "kind": "picking"
+ },
+ "picking_13_29": {
+  "trial": "13_29",
+  "start": 32.0,
+  "duration": 5.4999780000000005,
+  "heading_deg": 0.6676657183567809,
+  "frame_time": 0.0083333,
+  "kind": "picking"
+ },
+ "picking_69_71": {
+  "trial": "69_71",
+  "start": 3.0,
+  "duration": 2.5999896000000002,
+  "heading_deg": -36.80784904171032,
+  "frame_time": 0.0083333,
+  "kind": "picking"
+ },
+ "picking_14_20": {
+  "trial": "14_20",
+  "start": 1.0,
+  "duration": 7.999968,
+  "heading_deg": 13.92667824461934,
+  "frame_time": 0.0083333,
+  "kind": "picking"
+ }
+}

@@ -1,5 +1,7 @@
 # Uncertainty-aware person following for a picker-assistant robot
 
+Dataset: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24678452.svg)](https://doi.org/10.5281/zenodo.24678452)
+
 Code, calibrated models, simulation assets and result data of the article
 
 > Uncertainty-Aware Identification and Leave-Intention Estimation for a Person-Following Picker-Assistant Robot with a
@@ -60,7 +62,7 @@ New runs write to `results_v2/`; `results/` holds the files used in the article.
 ## Data
 The recorded dataset (144 sessions with ground truth: laser scans, laser tracks, camera measurements, 3D skeletons,
 RGB and depth images, robot states, people ground truth) and the records of the 315 closed-loop episodes are archived
-at Zenodo: DOI to be added. Summary results are in `results/`.
+at Zenodo: [https://doi.org/10.5281/zenodo.24678452](https://doi.org/10.5281/zenodo.24678452) (CC BY 4.0). Summary results are in `results/`.
 
 ## Third-party assets
 Warehouse models: AWS RoboMaker small warehouse world (MIT-0) and Gazebo models (`models/LICENSE_osrf_gazebo_models.txt`);

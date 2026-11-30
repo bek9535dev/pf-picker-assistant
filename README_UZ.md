@@ -4,7 +4,7 @@ Paket robotni, omborni va odamlarni o'z kompyuteringizda ishga tushirib ko'rish 
 Ichida kod, modellar, kalibrlangan parametrlar, maqola qoralamasi va hozirgacha olingan natijalar bor.
 
 **Paketda yo'q narsalar:**
-- 144 sessiyali dataset va 315 ta yopiq sikl epizodining yozuvlari — hajmi katta, shuning uchun Zenodo'da (DOI bilan) alohida saqlanadi.
+- 144 sessiyali dataset va 315 ta yopiq sikl epizodining yozuvlari — hajmi katta, shuning uchun Zenodo'da alohida saqlanadi: https://doi.org/10.5281/zenodo.24678452
 - Odamlarning kiyimli 3D modellari (`models/people/meshes_v2`) — birinchi ishga tushirishda avtomatik yaratiladi.
 
 ## 1. Talablar

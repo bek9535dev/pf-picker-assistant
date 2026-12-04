@@ -1,6 +1,7 @@
 # Uncertainty-aware person following for a picker-assistant robot
 
 Dataset: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24678452.svg)](https://doi.org/10.5281/zenodo.24678452)
+Code (v1.1.0): [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24840368.svg)](https://doi.org/10.5281/zenodo.24840368)
 
 Code, calibrated models, simulation assets and result data of the article
 

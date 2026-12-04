@@ -3,9 +3,11 @@ ONNX Runtime, and lifting of the keypoints to 3D with the registered depth image
 
 COCO keypoints: 0 nose, 1-2 eyes, 3-4 ears, 5-6 shoulders, 7-8 elbows, 9-10 wrists, 11-12 hips, 13-14 knees,
 15-16 ankles (left, right)."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import numpy as np, cv2, onnxruntime as ort
 
-MODEL = "/home/claude/pf_sensors/models/yolo/yolo11n-pose.onnx"
+MODEL = _PF + "/models/yolo/yolo11n-pose.onnx"
 KP = dict(nose=0, l_sh=5, r_sh=6, l_el=7, r_el=8, l_wr=9, r_wr=10, l_hip=11, r_hip=12, l_kn=13, r_kn=14, l_an=15, r_an=16)
 
 class PoseDetector:

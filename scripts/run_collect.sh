@@ -1,8 +1,9 @@
 #!/bin/bash
+PF_ROOT=${PF_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}; export PF_ROOT
 # run_collect.sh <worker id> "<scenarios>" <first seed> <last seed>: dataset collection sessions (ground-truth identity,
 # hold-follow behaviour, active camera), written to dataset/sessions/<scenario>_seed<seed>/. Several workers may run in
 # parallel (separate Gazebo master ports and ROS domains); a lock directory prevents duplicate sessions.
-cd /home/claude/pf_sensors/scripts; source ../env.sh
+cd $PF_ROOT/scripts; source ${PF_ENV_FILE:-$PF_ROOT/env.sh}
 export ROS_DOMAIN_ID=$((20 + $1)); export GAZEBO_MASTER_URI=http://localhost:$((11345 + $1))
 for seed in $(seq $3 $4); do
   for scen in $2; do

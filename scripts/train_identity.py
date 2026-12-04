@@ -8,12 +8,14 @@ Outputs (data/):
   cue_auc.csv                  ROC AUC and equal error rate of every cue and of the fusion, per scenario and window
   tracker_swaps.csv            close encounters of the picker with co-workers and identity swaps of the laser tracker
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import glob, json, math, os, types, numpy as np, pandas as pd
 from sklearn.metrics import roc_auc_score, roc_curve
 from sklearn.linear_model import LogisticRegression
 import perception as PC, identity as ID
 
-ROOT = "/home/claude/pf_sensors"; OUT = f"{ROOT}/data"; os.makedirs(OUT, exist_ok=True)
+ROOT = _PF + ""; OUT = f"{ROOT}/data"; os.makedirs(OUT, exist_ok=True)
 SESS = sorted(glob.glob(f"{ROOT}/dataset/sessions/*/episode.json"))
 FEAT = PC.FEATURES
 

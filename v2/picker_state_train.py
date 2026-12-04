@@ -11,13 +11,15 @@ Event metrics
   false starts decisions taken while the picker works in place (pick, micro, visit, dispatch), per hour of work
     python picker_state_train.py [env|clip]  -> results_v2/picker_state_<cv>.json, data/v2/picker_state_model.joblib
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import sys, json, numpy as np, pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import roc_auc_score
 import joblib
 import picker_state as PS
 
-ROOT = "/home/claude/pf_sensors"
+ROOT = _PF + ""
 T_C = 0.3
 
 

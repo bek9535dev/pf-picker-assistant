@@ -19,11 +19,13 @@ Scenarios (appearance)
   S3  uniform + look   - everybody wears the uniform and has the picker's hair, skin tone and body height (+-2 cm):
                          only the way of walking (and the motion history) identifies the picker
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json, math, os, numpy as np
 import layout as L
 import clothing as CL
 
-CLIPS = "/home/claude/pf_sensors/models/mocap/clips"
+CLIPS = _PF + "/models/mocap/clips"
 SCEN_ID = {"S1": 1, "S2": 2, "S3": 3}
 ENV_ID = {"E1": 1, "E2": 2, "E3": 3}
 N_COWORKERS = 5

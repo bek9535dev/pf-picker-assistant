@@ -4,11 +4,13 @@ The identity of every track is labelled with the nearest person of the ground tr
 
     python retrack_dataset.py            # overwrites laser_tracks.csv and step_estimates.csv of every session
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import glob, math, os, sys, numpy as np, pandas as pd
 from multiprocessing import Pool
 import perception as PC
 
-SESS = "/home/claude/pf_sensors/dataset/sessions"
+SESS = _PF + "/dataset/sessions"
 DT = 0.1
 
 def retrack(sdir):

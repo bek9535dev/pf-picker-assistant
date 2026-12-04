@@ -2,6 +2,8 @@
 Sources: results_v2/eval_summary.csv, eval_paired.csv, eval_episodes.csv, eval_failures.csv (closed loop),
 results_v2/replay/test_E*.csv (open loop), results_v2/picker_state_env.json (leave intention),
 data/v2/identity_model.json (calibrated cue maps), results_v2/eval/PROPOSED/E1_S3_seed203 (example episode)."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json, sys
 import numpy as np, pandas as pd
 import matplotlib
@@ -10,17 +12,19 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, Patch
 from matplotlib.lines import Line2D
 
-R = "/home/claude/pf_sensors/results_v2"; OUT = "/home/claude/pf_sensors/figures_v3"; DATA = f"{OUT}/data"
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 6.5, "axes.linewidth": 0.6, "xtick.major.width": 0.5,
+R = _PF + "/results_v2"; OUT = _PF + "/figures_v3"; DATA = f"{OUT}/data"
+plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 6.5, "axes.linewidth": 0.6, "xtick.major.width": 0.5,
                      "ytick.major.width": 0.5, "axes.edgecolor": "#52514e", "axes.labelcolor": "#0b0b0b", "pdf.fonttype": 42,
                      "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False})
-ORDER = ["PROPOSED", "NO_SKEL", "RULE_INTENT", "NO_HOLD", "APP_REID", "BOOST", "POS_GATE"]
+ORDER = ["PROPOSED", "NO_SKEL", "RULE_INTENT", "NO_HOLD", "APP_REID", "APP_REID_REJ", "BOOST", "BOOST_REJ", "POS_GATE"]
 NAME = {"PROPOSED": "Proposed method", "NO_SKEL": "Proposed w/o skeleton", "RULE_INTENT": "Proposed, rule intention", "NO_HOLD": "Proposed w/o hold",
-        "APP_REID": "Appearance re-ID", "BOOST": "Online boosting", "POS_GATE": "Position gating"}
+        "APP_REID": "Appearance re-ID", "APP_REID_REJ": "Appearance re-ID + rejection", "BOOST": "Online boosting",
+        "BOOST_REJ": "Online boosting + rejection", "POS_GATE": "Position gating"}
 # reference categorical palette (validated order); proposed = slot 1, ablations muted, baselines slots 2-4
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"
 COL = {"PROPOSED": BLUE, "NO_SKEL": "#8fb5e6", "RULE_INTENT": "#8fb5e6", "NO_HOLD": "#8fb5e6",
-       "APP_REID": ORANGE, "BOOST": AQUA, "POS_GATE": YELLOW}
+       "APP_REID": ORANGE, "APP_REID_REJ": "#f4a984", "BOOST": AQUA, "BOOST_REJ": "#86d5b8", "POS_GATE": YELLOW}
+HATCH = {"APP_REID_REJ": "////", "BOOST_REJ": "////"}
 GREYTXT = "#52514e"
 
 def save(fig, name):
@@ -32,7 +36,7 @@ def stars(p):
 # ---------------------------------------------------------------- closed loop: co-primary and key metrics
 S = pd.read_csv(f"{R}/eval_summary.csv").set_index("method"); P = pd.read_csv(f"{R}/eval_paired.csv")
 E = pd.read_csv(f"{R}/eval_episodes.csv")
-MET = [("wrong_t", "Wrong-following time (s)", 1), ("n_wrong_switch", "Switches to a co-worker", 1),
+MET = [("wrong_t", "Wrong-following (s)", 1), ("n_wrong_switch", "Wrong switches", 1),
        ("success", "Success (%)", 100), ("contact", "Contact episodes (%)", 100)]
 rows = []
 for m in ORDER:
@@ -42,12 +46,13 @@ for m in ORDER:
                          ci_hi=S.loc[m, c + "_hi"] * k, p_holm_vs_proposed=float(q.p_holm.iloc[0]) if len(q) else np.nan,
                          n_episodes=int(S.loc[m, "episodes"])))
 D1 = pd.DataFrame(rows); D1.to_csv(f"{DATA}/fig_closed_loop.csv", index=False)
-fig, axs = plt.subplots(1, 4, figsize=(170 / 25.4, 52 / 25.4), sharey=True)
-fig.subplots_adjust(left=0.165, right=0.99, top=0.86, bottom=0.2, wspace=0.12)
+fig, axs = plt.subplots(1, 4, figsize=(170 / 25.4, 64 / 25.4), sharey=True)
+fig.subplots_adjust(left=0.235, right=0.985, top=0.89, bottom=0.16, wspace=0.12)
 y = np.arange(len(ORDER))[::-1].astype(float); y[:4] += 0.5
 for ax, (c, lab, k), tag in zip(axs, MET, "abcd"):
     d = D1[D1.metric == c].set_index("method").loc[ORDER]
-    ax.barh(y, d["mean"], height=0.62, color=[COL[m] for m in ORDER], edgecolor="white", linewidth=0.6)
+    bars = ax.barh(y, d["mean"], height=0.62, color=[COL[m] for m in ORDER], edgecolor="white", linewidth=0.6)
+    for b, m in zip(bars, ORDER): b.set_hatch(HATCH.get(m, ""))
     ax.errorbar(d["mean"], y, xerr=[d["mean"] - d.ci_lo, d.ci_hi - d["mean"]], fmt="none", ecolor="#333333", elinewidth=0.6, capsize=1.6)
     for yy, m in zip(y, ORDER):
         s = stars(d.loc[m, "p_holm_vs_proposed"]) if m != "PROPOSED" else ""
@@ -57,12 +62,12 @@ for ax, (c, lab, k), tag in zip(axs, MET, "abcd"):
     ax.grid(axis="x", color="#e6e5e0", lw=0.5); ax.set_axisbelow(True); ax.tick_params(axis="y", length=0)
 axs[0].set_yticks(y); axs[0].set_yticklabels([NAME[m] for m in ORDER])
 for a in axs: a.axhline(3.0 + 0.5 * 0, color="#cfcdc6", lw=0.5, ls=":") if False else None
-fig.text(0.165, 0.04, "Bars: mean over 45 episodes per method; whiskers: 95% bootstrap CI over seeds; * / **: p < 0.05 / 0.01 against the proposed method (Holm over the six compared methods, per metric).",
+fig.text(0.01, 0.03, "Mean of 135 episodes per method; whiskers: 95% bootstrap CI over seeds; * / **: p < 0.05 / 0.01 vs. the proposed method (Holm, 8 methods).",
          fontsize=5.5, color=GREYTXT)
 save(fig, "fig_closed_loop")
 
 # ---------------------------------------------------------------- closed loop per scenario
-M4 = ["PROPOSED", "APP_REID", "BOOST", "POS_GATE"]
+M4 = ["PROPOSED", "APP_REID", "APP_REID_REJ", "BOOST", "BOOST_REJ", "POS_GATE"]
 rows = []
 for m in M4:
     for sc in ("S1", "S2", "S3"):
@@ -70,17 +75,17 @@ for m in M4:
         rows.append(dict(method=m, label=NAME[m], scenario=sc, n=len(g), wrong_t_mean=g.wrong_t.mean(), wrong_t_sd=g.wrong_t.std(),
                          switches_mean=g.n_wrong_switch.mean(), success_pct=100 * g.success.mean()))
 D2 = pd.DataFrame(rows); D2.to_csv(f"{DATA}/fig_scenarios.csv", index=False)
-fig, axs = plt.subplots(1, 3, figsize=(170 / 25.4, 50 / 25.4))
-fig.subplots_adjust(left=0.07, right=0.99, top=0.86, bottom=0.27, wspace=0.32)
-x = np.arange(3); w = 0.2
+fig, axs = plt.subplots(1, 3, figsize=(170 / 25.4, 56 / 25.4))
+fig.subplots_adjust(left=0.07, right=0.99, top=0.86, bottom=0.33, wspace=0.32)
+x = np.arange(3); w = 0.135
 for ax, (c, lab), tag in zip(axs, [("wrong_t_mean", "Wrong-following time (s)"), ("switches_mean", "Switches to a co-worker"), ("success_pct", "Success (%)")], "abc"):
     for i, m in enumerate(M4):
         d = D2[D2.method == m]
-        ax.bar(x + (i - 1.5) * w, d[c], width=w, color=COL[m], edgecolor="white", linewidth=0.6, label=NAME[m])
+        ax.bar(x + (i - 2.5) * w, d[c], width=w, color=COL[m], edgecolor="white", linewidth=0.6, label=NAME[m], hatch=HATCH.get(m, ""))
     ax.set_xticks(x); ax.set_xticklabels(["S1 casual", "S2 uniform", "S3 uniform,\nmatched"])
     ax.set_title(f"({tag}) {lab}", fontsize=6.6, loc="left", pad=3); ax.grid(axis="y", color="#e6e5e0", lw=0.5); ax.set_axisbelow(True)
     ax.tick_params(axis="x", length=0)
-axs[0].legend(ncol=4, loc="upper center", bbox_to_anchor=(1.85, -0.2), fontsize=6.0, handlelength=1.2)
+axs[0].legend(ncol=3, loc="upper center", bbox_to_anchor=(1.85, -0.2), fontsize=6.0, handlelength=1.2)
 save(fig, "fig_scenarios")
 
 # ---------------------------------------------------------------- outcome decomposition
@@ -89,21 +94,21 @@ CAT = [("success", "success", BLUE), ("final_wrong", "ends with another person",
        ("contact", "contact", RED), ("not_done", "picker not done / too far", "#a3a29c")]
 F["not_done"] = F["not_done"] + F["too_far"]
 F.drop(columns=["too_far", "ep_contact"]).rename(columns={"not_done": "not_done_or_too_far"}).reset_index().assign(label=lambda d: d.method.map(NAME)).to_csv(f"{DATA}/fig_outcomes.csv", index=False)
-fig, ax = plt.subplots(figsize=(110 / 25.4, 52 / 25.4)); fig.subplots_adjust(left=0.3, right=0.98, top=0.95, bottom=0.3)
+fig, ax = plt.subplots(figsize=(120 / 25.4, 62 / 25.4)); fig.subplots_adjust(left=0.33, right=0.98, top=0.96, bottom=0.3)
 left = np.zeros(len(ORDER))
 for c, lab, col in CAT:
     v = F[c].values
     ax.barh(y, v, left=left, height=0.62, color=col, edgecolor="white", linewidth=0.8, label=lab)
     for yy, l0, vv in zip(y, left, v):
-        if vv >= 3:
+        if vv >= 8:
             ax.text(l0 + vv / 2, yy, str(vv), ha="center", va="center", fontsize=5.4, color="white" if col in (BLUE, RED, ORANGE) else "#0b0b0b")
     left += v
-ax.set_yticks(y); ax.set_yticklabels([NAME[m] for m in ORDER]); ax.set_xlim(0, 45); ax.set_xlabel("episodes (of 45)")
+ax.set_yticks(y); ax.set_yticklabels([NAME[m] for m in ORDER]); ax.set_xlim(0, 135); ax.set_xlabel("episodes (of 135)")
 ax.tick_params(axis="y", length=0); ax.legend(ncol=3, loc="upper center", bbox_to_anchor=(0.4, -0.25), fontsize=5.8, handlelength=1.0)
 save(fig, "fig_outcomes")
 
 # ---------------------------------------------------------------- open loop (test split)
-O = pd.concat([pd.read_csv(f"{R}/replay/test_E{e}.csv") for e in (1, 2, 3)])
+O = pd.concat([pd.read_csv(f"{R}/replay_v3/test_E{e}.csv") for e in (1, 2, 3)])
 OM = ["PROPOSED", "APP_REID", "BOOST", "POS_GATE"]; K = ["correct", "wrong", "uncertain", "lost"]
 rows = []
 for sc in ("S1", "S2", "S3", "all"):
@@ -126,7 +131,7 @@ for ax, sc in zip(axs, ("S1", "S2", "S3", "all")):
             for y0, l0, v in zip(yy, left, d[c]):
                 ax.text(l0 + v + 1.0, y0, f"{v:.1f}", va="center", fontsize=5.3, color="#0b0b0b") if v < 12 else ax.text(l0 + v / 2, y0, f"{v:.1f}", ha="center", va="center", fontsize=5.3, color="white")
         left += d[c].values
-    ax.set_xlim(0, 100); ax.set_xticks([0, 25, 50, 75, 100]); ax.set_xticklabels(["0", "", "50", "", "100"]); ax.set_title({"S1": "S1 casual", "S2": "S2 uniform", "S3": "S3 uniform, matched", "all": "all scenarios"}[sc], fontsize=6.6, pad=3)
+    ax.set_xlim(0, 100); ax.set_xticks([0, 25, 50, 75, 100]); ax.set_xticklabels(["0", "", "50", "", ""]); ax.set_title({"S1": "S1 casual", "S2": "S2 uniform", "S3": "S3 uniform, matched", "all": "all scenarios"}[sc], fontsize=6.6, pad=3)
     ax.tick_params(axis="y", length=0); ax.set_xlabel("share of time (%)")
 axs[0].set_yticks(yy); axs[0].set_yticklabels([NAME[m] for m in OM])
 axs[0].legend(ncol=4, loc="upper center", bbox_to_anchor=(2.2, -0.3), fontsize=6.0, handlelength=1.0)
@@ -138,7 +143,7 @@ sw = pd.DataFrame(J["sweep"]); sw.to_csv(f"{DATA}/fig_leave_tradeoff.csv", index
 rule = J["rule"]; pd.DataFrame([dict(method="speed-distance rule", **rule)]).to_csv(f"{DATA}/fig_leave_rule.csv", index=False)
 fig, axs = plt.subplots(1, 2, figsize=(130 / 25.4, 56 / 25.4)); fig.subplots_adjust(left=0.09, right=0.98, top=0.9, bottom=0.32, wspace=0.35)
 for ax, c, lab, tag in [(axs[0], "delay_p90", "90th-percentile delay (s)", "a"), (axs[1], "delay_median", "median delay (s)", "b")]:
-    ax.plot(sw.false_starts_per_h, sw[c], "-o", color=BLUE, ms=2.8, lw=1.2, label="proposed picker-state model (θ sweep)")
+    ax.plot(sw.false_starts_per_h, sw[c], "-o", color=BLUE, ms=2.8, lw=1.2, label="proposed picker-state model ($\\kappa_\\ell$ sweep)")
     for _, r in sw.iterrows():
         ax.annotate(f"{r.threshold:.2g}", (r.false_starts_per_h, r[c]), xytext=(2, 2), textcoords="offset points", fontsize=4.8, color=GREYTXT)
     sel = sw[np.isclose(sw.threshold, J["threshold"])]
@@ -150,7 +155,7 @@ axs[0].legend(fontsize=5.8, loc="upper center", bbox_to_anchor=(1.2, -0.3), ncol
 save(fig, "fig_leave_tradeoff")
 
 # ---------------------------------------------------------------- calibrated cue maps
-Mo = json.load(open("/home/claude/pf_sensors/data/v2/identity_model.json"))
+Mo = json.load(open(_PF + "/data/v2/identity_model.json"))
 ca = Mo["colour_agg"]; rows = [dict(cue="colour", x=float(a), llr=float(b)) for a, b in zip(ca["x"], ca["llr"])]
 ra = Mo["reapp"]
 #print("reapp bins keys", type(ra["bins"]), (list(ra["bins"][0].keys()) if isinstance(ra["bins"], list) else list(ra["bins"].keys())))
@@ -176,7 +181,7 @@ pk = gt[gt.role == "picker"]
 rs["picker_gt_dist"] = np.hypot(rs.x - np.interp(rs.t, pk.t, pk.x), rs.y - np.interp(rs.t, pk.t, pk.y))
 rs[["t", "x", "y", "behaviour", "identity_state", "target_label", "confidence", "picker_gt_dist"]].to_csv(f"{DATA}/fig_episode_robot.csv", index=False)
 gt[["t", "person_id", "role", "x", "y", "phase"]].iloc[::5].to_csv(f"{DATA}/fig_episode_people.csv", index=False)
-LAY = json.load(open("/home/claude/pf_sensors/data/v2/fig_layouts.json"))["E1"]
+LAY = json.load(open(_PF + "/data/v2/fig_layouts.json"))["E1"]
 STY = {"wall": ("#4D4D4D", "#4D4D4D"), "shelf": ("#C9B79C", "#8C7A5B"), "pallet_load": ("#E3C98F", "#A88A45"), "pallet_stack": ("#E3C98F", "#A88A45"),
        "table": ("#B9C7D6", "#5F7A96"), "cart": ("#B9C7D6", "#5F7A96"), "fixture": ("#B9C7D6", "#5F7A96"), "barrier": ("#B9C7D6", "#5F7A96"), "column": ("#7A7A7A", "#4D4D4D")}
 SC = {"TRACK": BLUE, "AMBIG": ORANGE, "LOST": RED}
@@ -192,21 +197,21 @@ for st, col in SC.items():
     m = (rs.identity_state == st).values
     ax.scatter(rs.x[m][::3], rs.y[m][::3], s=1.2, color=col, zorder=5, linewidths=0)
 ax.plot(*LAY["dispatch"], marker="D", ms=3.5, mfc="#008300", mec="white", mew=0.3, zorder=6)
-ax.set_xlim(-10.45, 10.45); ax.set_ylim(-7.2, 7.05); ax.set_aspect("equal"); ax.axis("off")
-ax.plot([7.2, 10.2], [-7.0, -7.0], color="k", lw=0.8); ax.text(6.9, -7.0, "3 m", ha="right", va="center", fontsize=5.5)
+ax.set_xlim(-10.45, 10.45); ax.set_ylim(-7.7, 7.05); ax.set_aspect("equal"); ax.axis("off")
+ax.plot([7.2, 10.2], [-7.4, -7.4], color="k", lw=0.8); ax.text(6.9, -7.4, "3 m", ha="right", va="center", fontsize=5.5)
 ax.set_title("(a) proposed method, E1, scenario S3, seed 203: paths", fontsize=6.6, loc="left", pad=2)
 hs = [Line2D([], [], color="#6250d6", lw=1), Line2D([], [], color="#a3a29c", lw=0.8)] + [Line2D([], [], marker="o", ls="none", color=c, ms=3) for c in SC.values()]
 ax.legend(hs, ["picker (ground truth)", "co-workers", "robot: identity TRACK", "robot: AMBIG", "robot: LOST"], ncol=3, fontsize=5.5,
-          loc="upper center", bbox_to_anchor=(0.5, 0.02), handlelength=1.4, columnspacing=0.8)
+          loc="upper center", bbox_to_anchor=(0.5, -0.015), handlelength=1.4, columnspacing=0.8)
 # timelines
 t = rs.t.values
-a1 = fig.add_axes([0.6, 0.62, 0.38, 0.32]); a1.plot(t, rs.picker_gt_dist, color="#0b0b0b", lw=0.7)
-a1.axhline(1.3, color=BLUE, lw=0.6, ls="--"); a1.text(t.max(), 1.45, "$d^*$", fontsize=5.5, color=BLUE, ha="right")
+a1 = fig.add_axes([0.6, 0.70, 0.38, 0.25]); a1.plot(t, rs.picker_gt_dist, color="#0b0b0b", lw=0.7)
+a1.axhline(1.3, color=BLUE, lw=0.6, ls="--"); a1.text(0.99 * t.max(), 0.55, "$d^*$", fontsize=5.5, color=BLUE, ha="right", va="bottom")
 a1.set_ylabel("robot–picker\ndistance (m)"); a1.set_xlim(0, t.max()); a1.grid(color="#e6e5e0", lw=0.5); a1.set_axisbelow(True)
 a1.set_title("(b) time line", fontsize=6.6, loc="left", pad=2); a1.tick_params(labelbottom=False)
-a2 = fig.add_axes([0.6, 0.40, 0.38, 0.18]); a2.plot(t, rs.confidence, color=ORANGE, lw=0.7)
+a2 = fig.add_axes([0.6, 0.50, 0.38, 0.16]); a2.plot(t, rs.confidence, color=ORANGE, lw=0.7)
 a2.set_ylabel("$P_b$ / confidence"); a2.set_ylim(0, 1.05); a2.set_xlim(0, t.max()); a2.tick_params(labelbottom=False); a2.grid(color="#e6e5e0", lw=0.5)
-a3 = fig.add_axes([0.6, 0.14, 0.38, 0.2]); a3.set_xlim(0, t.max()); a3.set_ylim(0, 3)
+a3 = fig.add_axes([0.6, 0.255, 0.38, 0.19]); a3.set_xlim(0, t.max()); a3.set_ylim(0, 3)
 BC = {"HOLD": "#8fb5e6", "FOLLOW": BLUE, "VERIFY": "#eda100", "SEARCH": RED, "YIELD": "#1baf7a", "RETREAT": "#e87ba4", "MAKE_WAY": "#1baf7a"}
 def bands(ax, vals, y0, cmap):
     v = np.asarray(vals); ch = np.r_[0, np.flatnonzero(v[1:] != v[:-1]) + 1, len(v)]
@@ -218,6 +223,11 @@ bands(a3, tl, 0.1, {"picker": BLUE, "other": ORANGE, "none": "#e6e5e0"})
 a3.set_yticks([0.5, 1.5, 2.5]); a3.set_yticklabels(["target", "behaviour", "identity"]); a3.tick_params(axis="y", length=0)
 a3.set_xlabel("time (s)"); a3.spines["left"].set_visible(False)
 used = [b for b in BC if b in set(rs.behaviour)]
-hs = [Patch(color=BC[b]) for b in used]
-fig.legend(hs, [b.lower() for b in used], ncol=len(used), fontsize=5.5, loc="lower left", bbox_to_anchor=(0.6, 0.0), handlelength=1.0, columnspacing=0.8)
+def rowlegend(title, cols, labels, y0):
+    hs = [Patch(color="none")] + [Patch(color=c) for c in cols]
+    fig.legend(hs, [title] + labels, ncol=len(hs), fontsize=5.3, loc="lower left", bbox_to_anchor=(0.585, y0),
+               handlelength=1.0, handletextpad=0.4, columnspacing=0.7, borderpad=0.1)
+rowlegend("identity:", [SC[k] for k in ("TRACK", "AMBIG", "LOST")], ["track", "ambiguous", "lost"], 0.105)
+rowlegend("behaviour:", [BC[b] for b in used], [b.lower().replace("_", " ") for b in used], 0.055)
+rowlegend("target:", [BLUE, ORANGE, "#e6e5e0"], ["picker", "another person", "none"], 0.005)
 save(fig, "fig_episode")

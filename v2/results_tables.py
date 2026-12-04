@@ -1,7 +1,9 @@
 """LaTeX tables of the results (manuscript/v2/tables/*.tex) from the result files of results_v2/.
     python results_tables.py [dataset|state|identity|closed]   (default: all available)"""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import sys, os, json, glob, numpy as np, pandas as pd
-ROOT = "/home/claude/pf_sensors"; R = f"{ROOT}/results_v2"; OUT = f"{ROOT}/manuscript/v2/tables"
+ROOT = _PF + ""; R = f"{ROOT}/results_v2"; OUT = os.environ.get("TABLE_OUT", f"{ROOT}/manuscript/v2/tables")
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -85,8 +87,9 @@ def tuning():
 
 
 NAMES = {"PROPOSED": "Proposed method", "NO_SKEL": "Proposed w/o skeleton", "RULE_INTENT": "Proposed, rule intention", "NO_HOLD": "Proposed w/o hold state", "NO_MOTION": "Proposed w/o motion cues",
-         "APP_REID": "Appearance re-ID", "BOOST": "Online boosting", "POS_GATE": "Position gating"}
-ORDER = ["PROPOSED", "NO_SKEL", "RULE_INTENT", "NO_HOLD", "APP_REID", "BOOST", "POS_GATE"]
+         "APP_REID": "Appearance re-ID", "APP_REID_REJ": "Appearance re-ID + rejection", "BOOST": "Online boosting",
+         "BOOST_REJ": "Online boosting + rejection", "POS_GATE": "Position gating"}
+ORDER = ["PROPOSED", "NO_SKEL", "RULE_INTENT", "NO_HOLD", "APP_REID", "APP_REID_REJ", "BOOST", "BOOST_REJ", "POS_GATE"]
 
 
 def closed():
@@ -103,8 +106,8 @@ def closed():
         return "$^{**}$" if ph < 0.01 else ("$^{*}$" if ph < 0.05 else "")
     L = [r"\begin{table}[H]", r"\caption{Closed loop on unseen seeds (" + (str(int(S.episodes.min())) if S.episodes.min() == S.episodes.max() else str(int(S.episodes.min())) + "--" + str(int(S.episodes.max()))) +
          r" episodes per method): means with 95\% bootstrap confidence intervals. $^{*}$/$^{**}$: different from the proposed",
-         r"method with $p < 0.05$/$0.01$, Holm-corrected over the six compared methods for each metric (exact McNemar for success and contact, Wilcoxon signed-rank otherwise).}\label{tab:closed}",
-         r"\centering\scriptsize", r"\begin{tabular}{l" + "c" * len(cols) + "}", r"\toprule", "Method & " + " & ".join(h for _, h, _, _ in cols) + r" \\", r"\midrule"]
+         r"method with $p < 0.05$/$0.01$, Holm-corrected over the eight compared methods for each metric (exact McNemar for success and contact, Wilcoxon signed-rank otherwise).}\label{tab:closed}",
+         r"\centering\footnotesize\setlength{\tabcolsep}{2.5pt}", r"\begin{tabular}{l" + "c" * len(cols) + "}", r"\toprule", "Method & " + " & ".join(h for _, h, _, _ in cols) + r" \\", r"\midrule"]
     for m in ORDER:
         if m not in S.index:
             continue
@@ -133,9 +136,9 @@ def closed():
     cols2 = [("path", "Path (m)", 1, 0), ("n_starts", "Starts", 1, 0), ("rms_jerk", "Jerk (m/s$^3$)", 1, 2),
              ("min_clear", "Min. clear. (m)", 1, 2), ("intr_t", "Intrusion (s)", 1, 0),
              ("coworker_block_t", "Blocking (s)", 1, 0), ("picker_wait_t", "Picker wait (s)", 1, 0),
-             ("in_view_frac", "Picker in view (\\%)", 100, 0)]
+             ("in_view_frac", "In view (\\%)", 100, 0)]
     L = [r"\begin{table}[H]", r"\caption{Closed loop, secondary metrics (means with 95\% bootstrap confidence intervals; "
-         r"stars as in Table~\ref{tab:closed}).}\label{tab:closed_sec}", r"\centering\scriptsize",
+         r"stars as in Table~\ref{tab:closed}).}\label{tab:closed_sec}", r"\centering\footnotesize\setlength{\tabcolsep}{2.5pt}",
          r"\begin{tabular}{l" + "c" * len(cols2) + "}", r"\toprule", "Method & " + " & ".join(h for _, h, _, _ in cols2) + r" \\", r"\midrule"]
     for m in ORDER:
         if m not in S.index:

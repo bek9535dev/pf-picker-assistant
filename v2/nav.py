@@ -30,6 +30,8 @@ Interaction rules (on top of the planner):
   hold pose     when the robot holds near the working picker inside a passage, it parks at the side opposite to the
                 picker so that a corridor of at least 0.8 m stays free for co-workers (part of Algorithm 1's HOLD)
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import math, os, numpy as np
 from scipy.ndimage import distance_transform_edt
 from scipy.sparse import coo_matrix
@@ -46,7 +48,7 @@ RES = 0.05
 
 def _static_dist():
     occ, xs, ys = L.occupancy(RES, inflate=0.0)
-    f = f"/home/claude/pf_sensors/data/v2/static_map_{L.ENV}.npz"
+    f = f"{_PF}/data/v2/static_map_{L.ENV}.npz"
     if os.path.exists(f):
         M = np.load(f); res = float(M["res"]); occm = M["occ"]
         ii = ((xs[:, None] - float(M["x0"])) / res).astype(int); jj = ((ys[None, :] - float(M["y0"])) / res).astype(int)

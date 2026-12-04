@@ -10,11 +10,13 @@ parameters mapped onto the skin of the simulated worker (walk.dae, CMU skeleton)
 
     python mocap.py            -> models/mocap/clips/<trial>.bvh and models/mocap/clips/clips.json
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json, os, re, numpy as np
 from scipy.spatial.transform import Rotation as Rot
 from scipy.signal import find_peaks
 
-ROOT = "/home/claude/pf_sensors/models/mocap"
+ROOT = _PF + "/models/mocap"
 SKIN_THIGH, SKIN_SHANK = 0.4362, 0.4460          # walk.dae bone lengths at unit scale (m); skin height 1.563 m
 SKIN_LEG = SKIN_THIGH + SKIN_SHANK
 

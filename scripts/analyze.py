@@ -6,10 +6,12 @@ Reads results/episodes.jsonl and results/trajectories/*.csv and writes
   results/paired_tests.csv                 the proposed method against every other method (McNemar / Wilcoxon, Holm)
   results/episode_metrics.csv              all per-episode metrics including the re-positioning motion
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json, glob, math, os, numpy as np, pandas as pd
 from scipy.stats import wilcoxon, binomtest
 
-ROOT = "/home/claude/pf_sensors/results"
+ROOT = _PF + "/results"
 ORDER = ["PROPOSED", "NO_MOTION", "NO_HOLD", "FIXED_CAM", "NO_SIDE", "APP_REID", "BOOST", "POS_GATE"]
 WORK = ("pick", "micro", "visit")
 

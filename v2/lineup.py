@@ -2,11 +2,13 @@
 the clothing generator and the motion-capture animations).
     python lineup.py --world <name> <mode: casual|uniform> <seed>   -> worlds/lineup_<name>.world
     run_gz.sh worlds/lineup_<name>.world lineup.py <name> <out dir>"""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import sys, os, math, time, json, numpy as np
-sys.path.insert(0, "/home/claude/pf_sensors/v2")
+sys.path.insert(0, _PF + "/v2")
 import clothing as CL, world_gen as W
 
-CLIPS = "/home/claude/pf_sensors/models/mocap/clips"
+CLIPS = _PF + "/models/mocap/clips"
 
 def actor(i, x, y, yaw, look, skin, height, anim):
     sc = height / CL.BASE_HEIGHT; z0 = 1.0497 * sc
@@ -34,14 +36,14 @@ def world(name, mode, seed):
         s += actor(i, 0.0, -3.5 + i * 1.0, 0.0, look, skin, float(rng.uniform(1.62, 1.88)), anim)
     s += W.W1.cam_xml("lineup", 5.2, 0.0, 1.25, 0.06, math.pi, 1600, 800, 1.25, 8)
     s += "</world></sdf>\n"
-    p = f"/home/claude/pf_sensors/worlds/lineup_{name}.world"; open(p, "w").write(s); return p
+    p = f"{_PF}/worlds/lineup_{name}.world"; open(p, "w").write(s); return p
 
 def capture(name, out):
     import rclpy, cv2
     from rclpy.node import Node
     from rclpy.qos import qos_profile_sensor_data
     from sensor_msgs.msg import Image
-    sys.path.insert(1, "/home/claude/pf_sensors/scripts"); import sim_utils as U
+    sys.path.insert(1, _PF + "/scripts"); import sim_utils as U
     rclpy.init(); n = Node("lineup"); D = []
     n.create_subscription(Image, "/lineup/image_raw", lambda m: D.append(m), qos_profile_sensor_data)
     os.makedirs(out, exist_ok=True); t0 = time.time(); k = 0

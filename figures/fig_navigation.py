@@ -1,6 +1,8 @@
-"""Figure 7. Algorithm 2, human-aware local navigation: (a) the computation of one control step, (b) the geometry of
+"""Algorithm 1, human-aware local navigation: (a) the computation of one control step, (b) the geometry of
 one step: two-disc footprint, rollouts with safe-stop braking tails, rejected rollouts, the anisotropic personal space of
 a walking co-worker and the navigation function to the goal (schematic, metres)."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import math
 import numpy as np
 import matplotlib.pyplot as plt
@@ -10,14 +12,14 @@ from blocks import Canvas, EDGE, FILL, INK
 c = Canvas(170, 96)
 # ================================================================ (a) computation of one step
 c.text(3, 93.5, "(a)", size=7.5, bold=True, ha="left")
-c.box("goal", 3, 76, 28, 13, "goal from proposed Algorithm 1:\nfollowing point at d*\non the path, hold spot,\npocket, make-way spot", "beh", size=5.5)
+c.box("goal", 3, 76, 28, 13, "goal from proposed Algorithm 2:\nfollowing point at d*\non the path, hold spot,\npocket, make-way spot", "beh", size=5.5)
 c.box("map", 3, 61, 28, 11, "static map ∪ layout\n→ distance field D(x)", "sensor", size=5.5)
 c.box("ppl", 3, 44, 28, 13, "people discs: walking\n(r = 0.22 m, +latency),\nworking (r = 0.30 m),\nskeleton hips, camera", "percept", size=5.3)
 c.box("pts", 3, 33, 28, 7, "unmapped LiDAR points", "sensor", size=5.5)
 
 c.box("nf", 35, 76, 37, 13, "navigation function φ(x):\nwalking distance to the goal\n(Dijkstra on a 0.1 m grid,\ncost rising near obstacles)", "nav", size=5.5)
 c.box("roll", 35, 58, 37, 14, "121 rollouts of $(v^c, \\omega^c)$:\naccelerate (≤ 0.9 m/s²) for 1.2 s,\nthen brake (≤ 1.4 m/s²) to a stop;\nhorizon 2.4 s, each ends at rest", "nav", size=5.5)
-c.box("hard", 35, 31, 37, 23, "admissible only if\nC1 discs ≥ 0.08 m from map and\n     unmapped points\nC2 gap ≥ 0.12 m + 0.3 s·speed (1 s)\nC3 braking path (τ_b = 0.15 s) keeps\n     the gap to present positions\nC4 inside 0.12 m: gap opens\n     monotonically, ≤ 0.5 m/s", "nav", size=5.4)
+c.box("hard", 35, 31, 37, 23, "admissible only if\nC1 discs ≥ 0.08 m from map and\n     unmapped points\nC2 gap ≥ 0.12 m + 0.3 s·speed (1 s)\nC3 braking path ($t_r$ = 0.15 s) keeps\n     the gap to present positions\nC4 inside 0.12 m: gap opens\n     monotonically, ≤ 0.5 m/s", "nav", size=5.4)
 
 c.box("cost", 76, 46, 26, 43, "cost J of each\nadmissible rollout:\n\nprogress on φ\nheading along −∇φ\npersonal space\n(1.2 m ahead of a\nwalking person)\n≥ 0.9 m to the picker\nclearance < 0.45 m\n|speed − v_ref|\nturning, reversing\ngap deficit inside c_p", "nav", size=5.4)
 c.box("sel", 76, 33, 26, 9, "(v, ω) = argmin cost\n→ acceleration limits", "nav", bold=True, size=5.5)
@@ -124,5 +126,5 @@ hs = [Line2D([], [], color="#9A9A9A", lw=0.8), Line2D([], [], color="#E0A39C", l
 ax.legend(hs, ["admissible rollout", "rejected rollout", "selected"], loc="upper left", fontsize=5.0, frameon=False,
           handlelength=1.6, borderaxespad=0.0, bbox_to_anchor=(0.0, 1.0))
 c.ax.set_ylim(Y0, Y0 + HH); c.fig.set_size_inches(170 / 25.4, HH / 25.4)
-c.save("/home/claude/pf_sensors/figures_v3/fig_navigation")
+c.save(_PF + "/figures_v3/fig_navigation")
 print("chosen v=%.2f w=%.2f, rejected %d of %d" % (V[kb], W[kb], int(bad.sum()), len(V)))

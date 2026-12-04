@@ -1,8 +1,10 @@
 """Helpers for Gazebo/ROS 2: spawning entities and decoding images."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import math, numpy as np, rclpy
 from gazebo_msgs.srv import SpawnEntity
 
-ROBOT_URDF = "/home/claude/pf_sensors/urdf/robot.urdf"
+ROBOT_URDF = _PF + "/urdf/robot.urdf"
 
 def spawn(node, cli, name, xml, x, y, yaw=0.0, timeout=20.0):
     req = SpawnEntity.Request(); req.name = name; req.xml = xml

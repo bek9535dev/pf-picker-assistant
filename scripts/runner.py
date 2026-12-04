@@ -17,6 +17,8 @@ Methods
              following, fixed camera
   ORACLE     data collection: ground-truth identity, hold-follow behaviour, active gaze (used for the dataset)
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import argparse, json, math, os, time, numpy as np, rclpy, cv2
 from rclpy.node import Node
 from rclpy.parameter import Parameter
@@ -30,7 +32,7 @@ import sim_utils as U, perception as PC, planner as PL, scenario as S, layout as
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--method", default="PROPOSED"); ap.add_argument("--scen", default="S1"); ap.add_argument("--seed", type=int, default=1)
-ap.add_argument("--out", default="/home/claude/pf_sensors/results"); ap.add_argument("--record", default="")
+ap.add_argument("--out", default=_PF + "/results"); ap.add_argument("--record", default="")
 ap.add_argument("--frames", default=""); ap.add_argument("--tmax", type=float, default=300.0)
 A = ap.parse_args()
 DT = 0.1

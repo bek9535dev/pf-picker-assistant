@@ -1,16 +1,18 @@
 """Gazebo world generator v2: static environment of layout v2 (PF_ENV) and the workers of an episode as animated actors driven by
 motion-captured gaits (BVH clips of real people) with idle, picking and talking motions, plus two shin colliders per
 worker for the laser scanner."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import math, json, sys, os
 import layout as L
-sys.path.append("/home/claude/pf_sensors/scripts")
+sys.path.append(_PF + "/scripts")
 import assets as AS
 import clothing as CL
 import importlib.util
-_spec = importlib.util.spec_from_file_location("world_gen_v1", "/home/claude/pf_sensors/scripts/world_gen.py")
+_spec = importlib.util.spec_from_file_location("world_gen_v1", _PF + "/scripts/world_gen.py")
 W1 = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(W1)   # helpers of the first version (meshes, header)
 
-CLIPS = "/home/claude/pf_sensors/models/mocap/clips"
+CLIPS = _PF + "/models/mocap/clips"
 ACT = json.load(open(f"{CLIPS}/actions.json"))
 C_YAW = math.pi / 2                    # heading of a recorded clip -> actor yaw offset (calibrated in Gazebo)
 

@@ -12,10 +12,12 @@ LLR_k    robust log-likelihood ratio "picker vs. population" of cue k measured o
          fluctuation), body height, clothing colour.
 The identity is committed only when the posterior of the best candidate exceeds a threshold that relaxes slowly with
 time and the candidate is spatially separated from the others; until then the robot holds and observes."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json, math, os, types, numpy as np
 import perception as PC, layout as L, skeleton as SK
 
-DATA = "/home/claude/pf_sensors/data/v2"
+DATA = _PF + "/data/v2"
 _BLOCK = [r for r, k in L.rects_static() if k in ("shelf", "wall", "pallet_load", "pallet_stack", "column", "fixture")]   # view blockers
 DEFAULT = {
     "motion": {"v_cruise": dict(mu_pop=1.05, s_pop=0.17, s_win=0.05, n_ref=100),
@@ -43,9 +45,14 @@ def _merge(base, over):
 _PFILE = os.environ.get("PF_ID_PARAMS", f"{DATA}/identity_model.json")       # calibrated parameters (override for tests)
 PARAMS = _merge(DEFAULT, json.load(open(_PFILE))) if os.path.exists(_PFILE) else DEFAULT
 ENROL_END = 30.0
-R_INV = 0.8          # a track closer than this to the picker during an event is involved (as in the swap calibration)
+# one-at-a-time sensitivity analysis (analysis/sensitivity_identity.py): PF_SENS = JSON of overrides; empty by default
+_SENS = json.loads(os.environ.get("PF_SENS", "{}") or "{}")
+CLIP = float(_SENS.get("clip_scale", 1.0)); EPS = float(_SENS.get("eps", 0.05)); LOSS_T = float(_SENS.get("loss_t", 0.4))
+R_SLOPE = float(_SENS.get("r_slope", 1.5)); GATE = float(_SENS.get("gate_scale", 1.0)); SEP = float(_SENS.get("sep", 0.9))
+R_INV = float(_SENS.get("r_inv", 0.8))          # a track closer than this to the picker during an event is involved (as in the swap calibration)
 Q_NULL = 0.25        # share of the swap mass given to "the picker is none of the candidates" (picker observed)
 Q_NULL_MISSED = 0.5  # the same after the picker was not observed during the event
+CALIB_DUMP = os.environ.get("PF_CALIB_DUMP"); CALIB_METHOD = ""   # posterior snapshots of ambiguity events every 1 s (calibration analysis only)
 DUMP = os.environ.get("PF_CAND_DUMP"); DUMP_TAG = ""; REAPP_DUMP = os.environ.get("PF_REAPP_DUMP"); INTER_DUMP = os.environ.get("PF_INTER_DUMP")   # candidate colour statistics during events (calibration)
 INTERACT = os.environ.get("PF_INTERACT", "0") == "1"   # standing at the robot after the event (calibrated AUC 0.53: not used)
 REAPP = os.environ.get("PF_REAPP", "1") == "1"     # re-appearance place cue of tracks born late after the event
@@ -54,7 +61,7 @@ VERIFY = os.environ.get("PF_VERIFY", "1") == "1"
 # reversible, committing the identity (ending the event, adapting the template) is not; the robot keeps following the
 # continuation while P >= ETA_ACT and the event stays open until the commit rule holds
 ETA_ACT = float(os.environ.get("PF_ETA_ACT", 0.5))   # act on the identified candidate before it is separated
-T_BORN = 3.0         # a track born later than this after the event is not a continuity hypothesis
+T_BORN = float(_SENS.get("t_born", 3.0))         # a track born later than this after the event is not a continuity hypothesis
 LAMBDA_MIN = float(os.environ.get("PF_LAMBDA_MIN", 0.0))   # minimum cue evidence of a non-continuity candidate
 ETA0, ETA1, T_ETA = 0.95, 0.6, 25.0   # commit threshold: from 0.95 at the start of an event to 0.6 after 25 s
 if "commit" in PARAMS:                # commit-threshold schedule selected on the calibration split
@@ -76,10 +83,10 @@ def los(a, b):
                 return False
     return True
 
-def gauss_llr(x, mu_t, s_t, mu_pop, s_pop, eps=0.05, span=None):
+def gauss_llr(x, mu_t, s_t, mu_pop, s_pop, eps=None, span=None):
     """Robust log-likelihood ratio of a scalar cue: picker N(mu_t, s_t^2) vs. population N(mu_pop, s_pop^2 + s_t^2),
     both mixed with a uniform outlier component (weight eps) over the cue range."""
-    span = span or 8 * s_pop
+    span = span or 8 * s_pop; eps = EPS if eps is None else eps
     s0 = math.sqrt(s_pop ** 2 + s_t ** 2)
     n1 = math.exp(-0.5 * ((x - mu_t) / s_t) ** 2) / (s_t * 2.5066); n0 = math.exp(-0.5 * ((x - mu_pop) / s0) ** 2) / (s0 * 2.5066)
     return math.log((1 - eps) * n1 + eps / span) - math.log((1 - eps) * n0 + eps / span)
@@ -175,7 +182,7 @@ class SceneAppearance:
         Lambda = logit p(picker | m) is the log-likelihood ratio; stored as knots. Without calibration: m."""
         m, n = self.stats(TA); c = PARAMS.get("colour_agg")
         v = float(np.interp(m, c["x"], c["llr"])) if c else m
-        return float(np.clip(v, -4.0, 4.0))
+        return float(np.clip(v, -4.0 * CLIP, 4.0 * CLIP))
 
 def sk_windows(seq, wlen=4.0, step=2.0):
     """Skeleton gait signature of a candidate from its walking windows (4 s, every 2 s, at least 12 skeletons with
@@ -227,7 +234,7 @@ def evidence(tr, t_from, t, TM, use_motion, P=PARAMS, use_skel=False, scene=None
         dl = tr.t0 - t_from; d = float(np.linalg.norm(_born(tr) - p_ev))
         for b in ra["bins"]:
             if b["lo"] < dl <= b["hi"]:
-                llr["reappear"] = float(np.interp(d, b["x"], b["llr"]))
+                llr["reappear"] = float(np.clip(np.interp(d, b["x"], b["llr"]), -2.0 * CLIP, 2.0 * CLIP))
     if use_skel:
         sig = TM.sk_signature(); seq = [q for q in getattr(tr, "sk_obs", []) if q[0] >= t_from]
         ck = getattr(tr, "_skw", None)                                  # recomputed at most once per second
@@ -240,7 +247,7 @@ def evidence(tr, t_from, t, TM, use_motion, P=PARAMS, use_skel=False, scene=None
             for k in P.get("use_skel", []):
                 if k in f and k in sig and k in P.get("skel", {}):
                     p = P["skel"][k]; s_t = p["s_w"] * math.sqrt(1.0 + 1.0 / n_w)
-                    llr["sk_" + k] = float(np.clip(gauss_llr(f[k], sig[k], s_t, p["mu_pop"], p["s_pop"]), -2.5, 2.5))
+                    llr["sk_" + k] = float(np.clip(gauss_llr(f[k], sig[k], s_t, p["mu_pop"], p["s_pop"]), -2.5 * CLIP, 2.5 * CLIP))
     if use_motion:
         f = PC.motion_features(tr, t, win=60.0, t_from=t_from); fT = TM.motion(t)
         for k in P["use_motion"]:
@@ -248,19 +255,19 @@ def evidence(tr, t_from, t, TM, use_motion, P=PARAMS, use_skel=False, scene=None
                 p = P["motion"][k]; (x, n), (xT, nT) = f[k], fT[k]
                 s = p["s_win"] * float(np.clip(math.sqrt(p["n_ref"] / max(n, 1)), 1.0, 3.0))
                 sT = p["s_win"] * float(np.clip(math.sqrt(p["n_ref"] / max(nT, 1)), 0.5, 3.0))
-                llr[k] = float(np.clip(gauss_llr(x, xT, math.sqrt(s * s + sT * sT), p["mu_pop"], p["s_pop"]), -3.0, 3.0))
+                llr[k] = float(np.clip(gauss_llr(x, xT, math.sqrt(s * s + sT * sT), p["mu_pop"], p["s_pop"]), -3.0 * CLIP, 3.0 * CLIP))
     am = TM.app_mean()
     TA = [(ta, a) for (ta, a) in tr.app_obs if ta >= t_from]; A = [a for _, a in TA]
     if scene is not None and scene.clf is not None and len(A) >= 2:
         llr["colour"] = scene.llr(TA)
     elif am is not None and len(A) >= 2:
         d = float(np.median([np.linalg.norm(a - am) for a in A]))
-        llr["colour"] = float(np.clip(P["app"]["w0"] + P["app"]["w1"] * d, -4.0, 4.0))
+        llr["colour"] = float(np.clip(P["app"]["w0"] + P["app"]["w1"] * d, -4.0 * CLIP, 4.0 * CLIP))
     hT = TM.height()
     H = [h for (th, h) in tr.h_obs if th >= t_from]
     if hT is not None and len(H) >= 2 and P.get("use_height", True):
         p = P["height"]; s = p["s_meas"] / math.sqrt(min(len(H), 10)) * 2.0
-        llr["height"] = float(np.clip(gauss_llr(float(np.median(H)), hT, max(s, 0.012), p["mu_pop"], p["s_pop"]), -3.0, 3.0))
+        llr["height"] = float(np.clip(gauss_llr(float(np.median(H)), hT, max(s, 0.012), p["mu_pop"], p["s_pop"]), -3.0 * CLIP, 3.0 * CLIP))
     return float(sum(llr.values())), llr
 
 class Base:
@@ -324,7 +331,7 @@ class Fusion(Base):
             self.state = "TRACK"
         if self.state == "TRACK":
             tr = tracker.get(self.tid)
-            if tr is None or t - tr.t_seen > 0.4:
+            if tr is None or t - tr.t_seen > LOSS_T:
                 self._start(tracker, t, "lost", labeler)
             else:
                 close = [o for o in tracker.tracks if o.id != tr.id and o.hits >= 3 and np.linalg.norm(o.pos - tr.pos) < 0.8]
@@ -355,7 +362,7 @@ class Fusion(Base):
 
     def _resolve(self, tracker, t, labeler):
         P = PARAMS["prior"]; age = t - self.t_ev
-        R = min(0.8 + 1.5 * age, 8.0) if self.state in ("AMBIG", "VERIFY") else 30.0
+        R = min(0.8 + R_SLOPE * age, 8.0) if self.state in ("AMBIG", "VERIFY") else 30.0
         o = tracker.get(self.orig)
         o_vis = o is not None and t - o.t_seen <= 0.3
         ref = o.pos if o_vis else self.p_ev
@@ -396,7 +403,7 @@ class Fusion(Base):
             # with the walking range of 2 s (beyond that, a new track is an alternative like any other)
             if not ok and self.t_ev - 0.5 <= c.t0 <= self.t_ev + T_BORN and c.hist:
                 dtb = max(0.0, c.t0 - self.t_ev); pred = self.p_ev + self.v_ev * min(dtb, 2.0)
-                ok = bool(np.linalg.norm(_born(c) - pred) < 0.7 + 0.7 * min(dtb, 2.0))
+                ok = bool(np.linalg.norm(_born(c) - pred) < GATE * (0.7 + 0.7 * min(dtb, 2.0)))
             cont.append(ok)
         has_orig = any(c.id == self.orig for c in cands)
         if has_orig:
@@ -449,8 +456,18 @@ class Fusion(Base):
         S = np.array(S); s0 = math.log(w_null); m = max(S.max(), s0)
         Pp = np.exp(S - m) / (np.exp(S - m).sum() + math.exp(s0 - m))
         b = int(np.argmax(Pp)); best = cands[b]; self.confidence = float(Pp[b]); self.map_id = best.id
+        if CALIB_DUMP and age >= 1.0 and abs(age - round(age)) < 0.05:
+            _snap = dict(s=DUMP_TAG, m=CALIB_METHOD, ev=self.n_events, age=round(age, 1), kind=self.kind, state=self.state, lw0=math.log(w_null), cands=[])
+            fT = self.TM.motion(t) if self.use_motion else {}
+            for c, wc, e_, pa, sc_ in zip(cands, w, [S[i] - math.log(w[i]) for i in range(len(cands))], parts, S):
+                f_ = PC.motion_features(c, t, win=60.0, t_from=self.t_ev) if self.use_motion else {}
+                mot = {k: [float(f_[k][0]), float(f_[k][1]), float(fT[k][0]), float(fT[k][1])] for k in ("v_cruise", "step") if f_.get(k) and fT.get(k)}
+                _snap["cands"].append(dict(lab=int(labeler(c.pos)), lw=math.log(wc), e=float(e_), cont=int(cont[cands.index(c)]),
+                                           llr={k: round(v, 4) for k, v in pa.items()}, mot=mot))
+            with open(CALIB_DUMP, "a") as fh:
+                fh.write(json.dumps(_snap) + "\n")
         thr = ETA0 - (ETA0 - ETA1) * min(1.0, age / T_ETA); ok_abs = True
-        separated = all(np.linalg.norm(best.pos - c.pos) > 0.9 for c in cands if c is not best)
+        separated = all(np.linalg.norm(best.pos - c.pos) > SEP for c in cands if c is not best)
         self.gaze_cands = [c.id for c in sorted(cands, key=lambda c: -S[cands.index(c)])[:2]]
         if TRACE:
             self.ev.setdefault("traj", []).append((round(age, 2), round(float(Pp[b]), 4), int(labeler(best.pos)), int(separated), len(cands)))

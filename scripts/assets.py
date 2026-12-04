@@ -1,9 +1,11 @@
 """Worker appearance assets: the Gazebo skinned walking model (walk.dae) recoloured per clothing item and
 rescaled per body height (COLLADA <unit meter>). Files are generated on demand into models/people/meshes."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import os, re
 
 MEDIA = os.path.join(os.environ.get("CONDA_PREFIX", "/opt/mm/root/envs/ros"), "share/gazebo-11/media/models")
-OUT = "/home/claude/pf_sensors/models/people/meshes"
+OUT = _PF + "/models/people/meshes"
 BASE_HEIGHT = 1.563      # height of walk.dae at unit scale, m (measured from depth images)
 
 SKIN = {"skin1": (0.86, 0.66, 0.52), "skin2": (0.80, 0.55, 0.39), "skin3": (0.62, 0.42, 0.30), "skin4": (0.42, 0.28, 0.20)}

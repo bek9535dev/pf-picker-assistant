@@ -4,8 +4,8 @@ Dataset: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24678452.svg)](http
 
 Code, calibrated models, simulation assets and result data of the article
 
-> Uncertainty-Aware Identification and Leave-Intention Estimation for a Person-Following Picker-Assistant Robot with a
-> 2D LiDAR and a Pan–Tilt RGB-D Camera (submitted to *Sensors*, MDPI).
+> Uncertainty-Aware Identification and Leave-Intention Estimation for a Person-Following Picker-Assistant Robot
+> (manuscript submitted for publication).
 
 The robot (2D LiDAR + pan–tilt RGB-D camera) follows one order picker in a warehouse among co-workers who may wear
 the same uniform. The repository contains:
@@ -30,49 +30,55 @@ Complete episodes of the proposed method in real time (overhead view, view from 
 They are produced with `v2/video_episode.sh` and `v2/compose_video.py`.
 
 ## Installation
-Ubuntu 22.04, ROS 2 Humble, Gazebo Classic 11, Python 3.10+.
+Ubuntu 22.04, ROS 2 Humble, Gazebo Classic 11, Python 3.10 or 3.11. The repository can be cloned to any folder:
+every script finds it through `PF_ROOT`, which defaults to the folder of the repository.
 ```bash
 sudo apt install ros-humble-desktop ros-humble-gazebo-ros-pkgs gazebo build-essential cmake python3-venv
-git clone https://github.com/bek9535dev/pf-picker-assistant.git ~/pf_sensors
-sudo mkdir -p /home/claude && sudo ln -s ~/pf_sensors /home/claude/pf_sensors   # the code uses this absolute root
-cd /home/claude/pf_sensors && python3 -m venv --system-site-packages .venv && source .venv/bin/activate
+git clone https://github.com/bek9535dev/pf-picker-assistant.git && cd pf-picker-assistant
+python3 -m venv --system-site-packages .venv && source .venv/bin/activate
 pip install -r requirements.txt
-source /opt/ros/humble/setup.bash && cd plugin && mkdir -p build && cd build && cmake .. && make -j4
+./scripts/get_yolo_pose.sh                      # pose network (not redistributed here, AGPL-3.0)
+source /opt/ros/humble/setup.bash && (cd plugin && mkdir -p build && cd build && cmake .. && make -j4)
+export PF_ENV_FILE=$PWD/env_local.sh            # apt installation of ROS 2; env.sh is for RoboStack/micromamba
 ```
 The picker-state models were saved with scikit-learn 1.9.1 (`*_np2.joblib`: NumPy 2; the others: NumPy 1.26).
 The clothed 3D people models are generated on the first run into `models/people/meshes_v2`.
 
 ## Quick start
 ```bash
-cd /home/claude/pf_sensors/scripts
-./run_demo_gui.sh PROPOSED E1 S1 202 300     # method environment scenario seed seconds (Gazebo GUI)
+./scripts/run_demo_gui.sh PROPOSED E1 S1 202 300     # method environment scenario seed seconds (Gazebo GUI)
 ```
-Methods: `PROPOSED`, ablations `NO_SKEL`, `RULE_INTENT`, `NO_HOLD`, baselines `APP_REID`, `BOOST`, `POS_GATE`, upper bound `ORACLE`.
+Methods: `PROPOSED`; ablations `NO_SKEL`, `RULE_INTENT`, `NO_HOLD`; baselines `APP_REID`, `BOOST`, `POS_GATE` and the
+same identification baselines with a rejection option `APP_REID_REJ`, `BOOST_REJ` (`v2/reject.py`); upper bound `ORACLE`.
 
 ## Reproducing the results
 ```bash
-cd /home/claude/pf_sensors/v2
-./eval_run.sh 9 202 206          # 315 closed-loop episodes (7 methods x 3 environments x 3 scenarios x seeds 202-206)
-python eval_summary.py           # results_v2/eval_summary.csv, eval_paired.csv, eval_episodes.csv
-python failure_table.py; python results_tables.py dataset state tuning identity closed
-python ../figures/fig_results.py # result figures and figures/data/*.csv
+cd v2
+./eval_run2.sh 700 202 216        # 1215 closed-loop episodes (9 methods x 3 environments x 3 scenarios x seeds 202-216)
+python eval_summary.py            # eval_summary.csv, eval_paired.csv (Wilcoxon, exact McNemar, Holm), eval_episodes.csv
+python failure_table.py; TABLE_OUT=../tables python results_tables.py closed
+python ../figures/fig_results.py  # closed-loop figures and their plotted data
+python ../analysis/sensitivity_identity.py run 2 && python ../analysis/sensitivity_identity.py summary
+python ../analysis/sensitivity_leave.py; ../analysis/sensitivity_nav.sh 2   # one-at-a-time sensitivity analyses
 ```
-New runs write to `results_v2/`; `results/` holds the files used in the article. The open-loop replay (`replay_split.sh`) and the calibration (`identity_calibrate_all.sh`) need the recorded dataset.
+New runs write to `results_v2/`; `results/` holds the files used in the article, including the per-episode metrics of
+all 1215 closed-loop episodes (`results/eval/<method>/*.json`). The open-loop replay (`replay_split.sh`), the
+calibration (`identity_calibrate_all.sh`) and the identity sensitivity need the recorded dataset.
 
 ## Data
 The recorded dataset (144 sessions with ground truth: laser scans, laser tracks, camera measurements, 3D skeletons,
-RGB and depth images, robot states, people ground truth) and the records of the 315 closed-loop episodes are archived
-at Zenodo: [https://doi.org/10.5281/zenodo.24678452](https://doi.org/10.5281/zenodo.24678452) (CC BY 4.0). Summary results are in `results/`.
+RGB and depth images, robot states, people ground truth) is archived at Zenodo:
+[https://doi.org/10.5281/zenodo.24678452](https://doi.org/10.5281/zenodo.24678452) (CC BY 4.0). Summary results are in `results/`.
 
 ## Third-party assets
 Warehouse models: AWS RoboMaker small warehouse world (MIT-0) and Gazebo models (`models/LICENSE_osrf_gazebo_models.txt`);
 motion-capture clips derived from the CMU Graphics Lab Motion Capture Database (`models/mocap/READMEFIRST_cmu.txt`);
-pose network YOLO11n-pose (Ultralytics, AGPL-3.0) exported to ONNX.
+pose network YOLO11n-pose (Ultralytics, AGPL-3.0), downloaded and exported to ONNX by `scripts/get_yolo_pose.sh`.
 
 ## Authors
-Odilbek U. Asqaraliyev (Tashkent University of Information Technologies named after Muhammad al-Khwarizmi),
-Akmal A. Abdumalikov and Quvonchbek K. Norqo'ziyev (Jizzakh Branch of the National University of Uzbekistan named after
-Mirzo Ulugbek). Contact: quvonchbek9535@gmail.com
+Quvonchbek K. Norqo'ziyev and Akmal A. Abdumalikov (Jizzakh Branch of the National University of Uzbekistan named
+after Mirzo Ulugbek), Odilbek U. Asqaraliyev (Tashkent University of Information Technologies named after Muhammad
+al-Khwarizmi). Contact: quvonchbek9535@gmail.com
 
 ## Citation
 See `CITATION.cff`. License of the code: MIT (`LICENSE`); the dataset on Zenodo: CC BY 4.0.

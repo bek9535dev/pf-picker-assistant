@@ -4,11 +4,13 @@ accumulated, and cells hit from at least two poses form the map. It contains the
 walls that the rectangles of layout.py do not describe (uprights, base plates), which would otherwise look like legs.
     PF_ENV=E2 python build_static_map.py --world     -> worlds/v2_empty_E2.world
     PF_ENV=E2 run_gz.sh worlds/v2_empty_E2.world build_static_map.py    -> data/v2/static_map_E2.npz"""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import sys, os, math, time, numpy as np
-sys.path.insert(0, "/home/claude/pf_sensors/v2")
+sys.path.insert(0, _PF + "/v2")
 import layout as L
 
-OUT = f"/home/claude/pf_sensors/data/v2/static_map_{L.ENV}.npz"
+OUT = f"{_PF}/data/v2/static_map_{L.ENV}.npz"
 RES = 0.05; X0, Y0 = L.X0 - 0.5, L.Y0 - 0.5
 NX = int((L.X1 - L.X0 + 1.0) / RES); NY = int((L.Y1 - L.Y0 + 1.0) / RES)
 
@@ -58,6 +60,6 @@ if __name__ == "__main__":
     if "--world" in sys.argv:
         import world_gen as W
         s = W.W1.HEAD + W.LIGHTS + W.static_world() + "</world></sdf>\n"
-        p = f"/home/claude/pf_sensors/worlds/v2_empty_{L.ENV}.world"; open(p, "w").write(s); print(p)
+        p = f"{_PF}/worlds/v2_empty_{L.ENV}.world"; open(p, "w").write(s); print(p)
     else:
         main()

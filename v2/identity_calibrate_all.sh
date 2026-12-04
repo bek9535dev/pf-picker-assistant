@@ -1,4 +1,5 @@
 #!/bin/bash
+PF_ROOT=${PF_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}; export PF_ROOT
 # Full calibration of the proposed identity model on the calibration split (seeds 101-110), reproducible:
 #   1. identity_calib.py      cue statistics, swap priors, cue selection          -> data/v2/identity_model_calib.json
 #   2. replay with dumps      candidate colour statistics and re-appearance places of the ambiguity events
@@ -7,7 +8,7 @@
 #      identity_interact.py   isotonic map of the dwell at the robot             -> "interact"
 #   5. identity_tune.sh       commit-threshold schedule (eta0, eta1, T_eta)        -> "commit" (identity_tune_summary.py)
 #   identity_calibrate_all.sh [skip_stats]
-cd /home/claude/pf_sensors/v2; PF=/home/claude/pf_sensors/data/v2/identity_model_calib.json; CAL=/home/claude/pf_sensors/dataset_v2/splits/calib
+cd $PF_ROOT/v2; PF=$PF_ROOT/data/v2/identity_model_calib.json; CAL=$PF_ROOT/dataset_v2/splits/calib
 [ "$1" == "skip_stats" ] || python identity_calib.py 101 110 $PF
 python - <<PY
 import json; P = json.load(open("$PF")); [P.pop(k, None) for k in ("colour_agg", "reapp", "interact", "commit")]; json.dump(P, open("$PF", "w"), indent=1)

@@ -2,9 +2,11 @@
     python mocap_plugin_test.py --world C        writes worlds/v2_mocap_plugin.world (yaw constant C, radians)
     run_gz.sh worlds/v2_mocap_plugin.world mocap_plugin_test.py <out dir>
 Four walkers (different CMU subjects) walk along +x at their recorded speed; one stands idle, one picks, one talks."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import sys, os, json, math, time, numpy as np
-sys.path.insert(0, "/home/claude/pf_sensors/scripts")
-CL = "/home/claude/pf_sensors/models/mocap/clips"
+sys.path.insert(0, _PF + "/scripts")
+CL = _PF + "/models/mocap/clips"
 WALK = [("07_06", 0.0), ("35_01", 1.4), ("16_15", 2.8), ("39_01", 4.2)]
 ACT = [("standing_40_10", 1, (1.5, -1.6)), ("picking_15_06", 2, (3.0, -1.6)), ("talking_18_08", 3, (4.5, -1.6))]
 SCALE = 1.12
@@ -35,7 +37,7 @@ def world(c):
              "<material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual></link></model>")
     cams = W.cam_xml("side", 0.5, -8.0, 1.3, 0.05, 1.5708, 1280, 720, 1.25, 10) + W.cam_xml("front", 7.5, 1.5, 1.4, 0.05, 3.1416, 1280, 720, 1.1, 10)
     s = f"<?xml version='1.0'?><sdf version='1.6'><world name='default'>{light}{cams}{xml}</world></sdf>"
-    p = "/home/claude/pf_sensors/worlds/v2_mocap_plugin.world"; open(p, "w").write(s); return p
+    p = _PF + "/worlds/v2_mocap_plugin.world"; open(p, "w").write(s); return p
 
 def run(out):
     import rclpy, cv2, sim_utils as U

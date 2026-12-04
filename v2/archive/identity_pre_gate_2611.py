@@ -12,10 +12,12 @@ LLR_k    robust log-likelihood ratio "picker vs. population" of cue k measured o
          fluctuation), body height, clothing colour.
 The identity is committed only when the posterior of the best candidate exceeds a threshold that relaxes slowly with
 time and the candidate is spatially separated from the others; until then the robot holds and observes."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json, math, os, types, numpy as np
 import perception as PC, layout as L, skeleton as SK
 
-DATA = "/home/claude/pf_sensors/data/v2"
+DATA = _PF + "/data/v2"
 _BLOCK = [r for r, k in L.rects_static() if k in ("shelf", "wall", "pallet_load", "pallet_stack", "column", "fixture")]   # view blockers
 DEFAULT = {
     "motion": {"v_cruise": dict(mu_pop=1.05, s_pop=0.17, s_win=0.05, n_ref=100),

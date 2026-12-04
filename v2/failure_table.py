@@ -2,13 +2,15 @@
 Every failed episode is assigned to the first violated success condition, in the order of the success definition:
 picker not done -> contact -> final target is another person -> final target is nobody -> robot too far.
 Output: results_v2/eval_failures.csv and manuscript/v2/tables/closed_fail.tex"""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json, glob, collections, os
 import pandas as pd
 
-ROOT = "/home/claude/pf_sensors"
-ORDER = ["PROPOSED", "NO_SKEL", "RULE_INTENT", "NO_HOLD", "APP_REID", "BOOST", "POS_GATE"]
+ROOT = _PF + ""
+ORDER = ["PROPOSED", "NO_SKEL", "RULE_INTENT", "NO_HOLD", "APP_REID", "APP_REID_REJ", "BOOST", "BOOST_REJ", "POS_GATE"]
 NAME = {"PROPOSED": "Proposed method", "NO_SKEL": "Proposed w/o skeleton", "RULE_INTENT": "Proposed, rule intention", "NO_HOLD": "Proposed w/o hold state",
-        "APP_REID": "Appearance re-id.", "BOOST": "Online boosting", "POS_GATE": "Position gating"}
+        "APP_REID": "Appearance re-id.", "APP_REID_REJ": "Appearance re-id. + rejection", "BOOST_REJ": "Online boosting + rejection", "BOOST": "Online boosting", "POS_GATE": "Position gating"}
 CAT = ["success", "not_done", "contact", "final_wrong", "final_none", "too_far"]
 
 R = collections.defaultdict(collections.Counter)

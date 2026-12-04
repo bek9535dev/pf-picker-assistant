@@ -18,6 +18,8 @@ Methods
              following, fixed camera
   ORACLE     data collection: ground-truth identity, hold-follow behaviour, active gaze (used for the dataset)
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import argparse, json, math, os, time, types, numpy as np, rclpy, cv2
 from rclpy.node import Node
 from rclpy.parameter import Parameter
@@ -28,7 +30,7 @@ from geometry_msgs.msg import Twist, Pose, Vector3, Vector3Stamped
 from std_msgs.msg import String
 from gazebo_msgs.srv import SpawnEntity
 import sys
-sys.path.insert(0, "/home/claude/pf_sensors/v2")
+sys.path.insert(0, _PF + "/v2")
 import sim_utils as U, perception as PC, scenario as S, layout as L, people as P, identity as ID
 import nav as NV, behaviour as BHV
 import pose as POSE, skeleton as SK
@@ -37,7 +39,7 @@ T_ENROL = S.T_ENROL     # duration of the enrolment protocol (the base stands, t
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--pose_every", type=int, default=1); ap.add_argument("--method", default="PROPOSED"); ap.add_argument("--scen", default="S1"); ap.add_argument("--seed", type=int, default=1)
-ap.add_argument("--out", default="/home/claude/pf_sensors/results_v2"); ap.add_argument("--record", default=""); ap.add_argument("--no_images", action="store_true")
+ap.add_argument("--out", default=_PF + "/results_v2"); ap.add_argument("--record", default=""); ap.add_argument("--no_images", action="store_true")
 ap.add_argument("--frames", default=""); ap.add_argument("--tmax", type=float, default=480.0)
 ap.add_argument("--gt_people", action="store_true", help="diagnostic: behaviour and planner use the true people (perfect perception)")
 ap.add_argument("--no_unmapped", action="store_true", help="diagnostic: the planner ignores laser points that are not on the static map")
@@ -49,7 +51,7 @@ CFG = {
     # without the 3D skeleton of the depth camera: no skeleton identity cue, picker-state model on laser and map
     # features only, people working in place represented by the laser legs only
     "NO_SKEL":   dict(ident="fusion", motion=True, skel=False, hold=True, active_cam=True, side=True, intent="model",
-                      ps_model="/home/claude/pf_sensors/data/v2/picker_state_model_noskel.joblib", body_skel=False, verify_follow=True),
+                      ps_model=_PF + "/data/v2/picker_state_model_noskel.joblib", body_skel=False, verify_follow=True),
     "NO_MOTION": dict(ident="fusion", motion=False, hold=True, active_cam=True, side=True),
     "NO_HOLD":   dict(ident="fusion", motion=True, hold=False, active_cam=True, side=False, verify_follow=True),
     "NO_SIDE":   dict(ident="fusion", motion=True, hold=True, active_cam=True, side=False),
@@ -57,11 +59,24 @@ CFG = {
     "APP_REID":  dict(ident="appearance", motion=False, hold=False, active_cam=False, side=False),
     "BOOST":     dict(ident="boost", motion=False, hold=False, active_cam=False, side=False),
     "POS_GATE":  dict(ident="position", motion=False, hold=False, active_cam=False, side=False),
+    # revision: appearance-based baselines with a reject option (v2/reject.py); while rejecting, the robot holds
+    "APP_REID_REJ": dict(ident="appearance", motion=False, hold=False, active_cam=False, side=False, reject=True),
+    "BOOST_REJ": dict(ident="boost", motion=False, hold=False, active_cam=False, side=False, reject=True),
     "ORACLE":    dict(ident="oracle", motion=True, hold=True, active_cam=True, side=True),
 }[A.method]
 LAT = 0.25              # sensing latency of moving people (laser and camera), compensated by prediction, s
 LAT_CTRL = 0.15         # latency between the pose measurement and the execution of the command, s
 D_STAR = 1.3            # following distance (path length to the picker), m
+# one-at-a-time sensitivity of the navigation and the behaviour (analysis/sensitivity_nav.sh): PF_NAV = JSON overrides
+_NAVS = json.loads(os.environ.get("PF_NAV", "{}") or "{}")
+for _k in ("c_static", "c_people", "k_speed"):
+    if _k in _NAVS:
+        setattr(NV.P_DEF, _k, float(_NAVS[_k]))
+for _k, _a in (("d_star", "D_STAR"), ("hold_r", "HOLD_R"), ("d_out", "D_OUT"), ("d_max", "D_MAX")):
+    if _k in _NAVS:
+        setattr(BHV, _a, float(_NAVS[_k]))
+if "d_star" in _NAVS:
+    D_STAR = float(_NAVS["d_star"])
 FIXED_TILT = 0.15       # tilt of the fixed forward camera of the baselines (slightly down), rad
 LOC_SIG = (0.03, 0.010) # localisation error (position m, heading rad), Ornstein-Uhlenbeck with 2 s correlation
 
@@ -92,6 +107,11 @@ class Runner(Node):
         self.tracker = PC.Tracker()
         self.pose_det = POSE.PoseDetector(); self.n_cam = 0; self.cam_people = []
         self.ident = ID.make(CFG["ident"], CFG["motion"], CFG.get("skel", False))
+        self.rej = None
+        if CFG.get("reject"):
+            import reject as RJ
+            self.rej = RJ.Gate(self.ident, A.method); _own = self.ident.target
+            self.ident.target = lambda tracker, _own=_own: self.rej.gate(_own(tracker))
         self.BH = BHV.Behaviour(hold=CFG["hold"], give_way=CFG.get("give_way", True), deadlock=CFG.get("deadlock", True), park=CFG["side"],
                                 intent=CFG.get("intent", "rule"))
         self.PSO = None
@@ -593,6 +613,8 @@ class Runner(Node):
         self.perceive(pose_est, pose_true)
         gt = [(i, wk.pos.copy()) for i, wk in enumerate(self.W) if not wk.away]
         self.ident.update(self.tracker, self.t, pose_est, (lambda p: self.label_of(p, pose_est, pose_true)), self)
+        if self.rej is not None:
+            self.rej.update(self.tracker, self.t, pose_est)
         self.scan_event(pose_est, pose_true)
         self.pose_est_now = pose_est
         v, w = self.control(pose_est)

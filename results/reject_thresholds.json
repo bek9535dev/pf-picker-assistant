@@ -1,0 +1,15 @@
+{
+ "coverage_calib": 0.6115988023952096,
+ "APP_REID": {
+  "score": "margin",
+  "threshold": 0.2711082949231129,
+  "coverage_calib": 0.6115928143712575,
+  "risk_calib": 0.1312269914623639
+ },
+ "BOOST": {
+  "score": "margin",
+  "threshold": 0.2599199649313504,
+  "coverage_calib": 0.6116047904191617,
+  "risk_calib": 0.06995437545281874
+ }
+}

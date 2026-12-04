@@ -12,14 +12,16 @@
   prior     identity-swap probability of the laser tracker in close encounters of the picker (min separation
             below / above 0.5 m), with a Beta(1,1) prior
     python identity_calib.py <first seed> <last seed> [out json]  -> data/v2/identity_model_calib.json, results_v2/calib_*.csv"""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import sys, os, glob, json, math, types, numpy as np, pandas as pd
-sys.path.insert(0, "/home/claude/pf_sensors/v2")
+sys.path.insert(0, _PF + "/v2")
 os.environ.setdefault("PF_ENV", "E1")
 import perception as PC, skeleton as SK
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 
-ROOT = "/home/claude/pf_sensors"; DATA = f"{ROOT}/data/v2"; RES = f"{ROOT}/results_v2"
+ROOT = _PF + ""; DATA = f"{ROOT}/data/v2"; RES = f"{ROOT}/results_v2"
 KP = ["nose", "l_eye", "r_eye", "l_ear", "r_ear", "l_sh", "r_sh", "l_el", "r_el", "l_wr", "r_wr", "l_hip", "r_hip", "l_kn", "r_kn", "l_an", "r_an"]
 COL = [f"colour_{i:02d}" for i in range(30)]
 T_ENROL = 30.0

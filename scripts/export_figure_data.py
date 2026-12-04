@@ -5,10 +5,12 @@ labels, layout, values) without the simulation, the dataset or ROS 2.
 
     python export_figure_data.py            # after analyze.py (closed-loop results) and train_identity.py (cues)
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json, math, os, shutil, numpy as np, pandas as pd
 from sklearn.metrics import roc_curve
 
-ROOT = "/home/claude/pf_sensors"; FS = f"{ROOT}/figures_source"; D = f"{FS}/data"
+ROOT = _PF + ""; FS = f"{ROOT}/figures_source"; D = f"{FS}/data"
 os.makedirs(D, exist_ok=True)
 ORDER = ["PROPOSED", "NO_MOTION", "NO_HOLD", "FIXED_CAM", "NO_SIDE", "APP_REID", "BOOST", "POS_GATE"]
 LABEL = {"PROPOSED": "Proposed", "NO_MOTION": "No motion (ablation)", "NO_HOLD": "No hold (ablation)",

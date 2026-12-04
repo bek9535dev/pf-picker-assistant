@@ -11,3 +11,6 @@ logs/
 *.aux
 *.log
 *.synctex.gz
+models/yolo/*.onnx
+models/yolo/*.pt
+results_v2/

@@ -1,8 +1,9 @@
-# Environment for the person-following robot simulation (ROS 2 Humble + Gazebo Classic 11 via RoboStack/micromamba)
-export MAMBA_ROOT_PREFIX=/opt/mm/root
-eval "$(/opt/mm/bin/micromamba shell hook -s bash)"
+# Environment (ROS 2 Humble + Gazebo Classic 11 via RoboStack/micromamba).  Usage: source env.sh
+# For an apt installation of ROS 2 Humble use env_local.sh instead. PF_ROOT defaults to the folder of this file.
+export PF_ROOT=${PF_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}
+export MAMBA_ROOT_PREFIX=${MAMBA_ROOT_PREFIX:-/opt/mm/root}
+eval "$(micromamba shell hook -s bash)"
 micromamba activate ros
-export PF_ROOT=/home/claude/pf_sensors
 export GAZEBO_PLUGIN_PATH=$PF_ROOT/plugin/build:$GAZEBO_PLUGIN_PATH
 export GAZEBO_MODEL_PATH=$PF_ROOT/models
 export GAZEBO_RESOURCE_PATH=$PF_ROOT:$CONDA_PREFIX/share/gazebo-11

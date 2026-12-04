@@ -4,8 +4,9 @@ Paket robotni, omborni va odamlarni o'z kompyuteringizda ishga tushirib ko'rish 
 Ichida kod, modellar, kalibrlangan parametrlar, maqola qoralamasi va hozirgacha olingan natijalar bor.
 
 **Paketda yo'q narsalar:**
-- 144 sessiyali dataset va 315 ta yopiq sikl epizodining yozuvlari — hajmi katta, shuning uchun Zenodo'da alohida saqlanadi: https://doi.org/10.5281/zenodo.24678452
+- 144 sessiyali dataset — hajmi katta, shuning uchun Zenodo'da alohida saqlanadi (1215 ta yopiq sikl epizodining ko'rsatkichlari esa `results/eval/` papkasida): https://doi.org/10.5281/zenodo.24678452
 - Odamlarning kiyimli 3D modellari (`models/people/meshes_v2`) — birinchi ishga tushirishda avtomatik yaratiladi.
+- YOLO11n-pose skelet modeli (Ultralytics, AGPL-3.0 litsenziyasi) — `scripts/get_yolo_pose.sh` uni yuklab, ONNX ga o'giradi.
 
 ## 1. Talablar
 - Ubuntu 22.04, ROS 2 Humble (desktop), Gazebo Classic 11.
@@ -18,20 +19,19 @@ sudo apt install ros-humble-desktop ros-humble-gazebo-ros-pkgs gazebo build-esse
 ```
 
 ## 2. Paketni joylashtirish
-Koddagi yo'llar `/home/claude/pf_sensors` ga yozilgan. Shuning uchun papkani shu nom bilan ko'rinadigan qilish kerak:
+Papkani istalgan joyga yuklash mumkin: skriptlar uni `PF_ROOT` orqali topadi, u avtomatik ravishda repozitoriy papkasiga teng bo'ladi.
 ```bash
-cd ~ && git clone <repo havolasi> pf_sensors      # ~/pf_sensors papkasi paydo bo'ladi
-sudo mkdir -p /home/claude
-sudo ln -s ~/pf_sensors /home/claude/pf_sensors  # yo'lni bog'lash (bir marta)
+git clone https://github.com/bek9535dev/pf-picker-assistant.git && cd pf-picker-assistant
+export PF_ENV_FILE=$PWD/env_local.sh      # ROS 2 apt orqali o'rnatilgan bo'lsa (env.sh — micromamba uchun)
 ```
 
 ## 3. Python muhiti
 `--system-site-packages` bayrog'i kerak, chunki ROS 2 ning `rclpy` kutubxonasi tizimda turadi.
 ```bash
-cd /home/claude/pf_sensors
 python3 -m venv --system-site-packages .venv
 source .venv/bin/activate
-pip install "numpy==1.26.4" scipy pandas "scikit-learn==1.9.1" joblib opencv-python-headless onnxruntime
+pip install -r requirements.txt
+./scripts/get_yolo_pose.sh                # skelet modeli (bir marta)
 ```
 **Muhim:** terimchi holati modeli `scikit-learn` ning aynan 1.9.1 versiyasida saqlangan. Boshqa versiya bilan model ochilmasligi mumkin.
 
@@ -39,14 +39,12 @@ pip install "numpy==1.26.4" scipy pandas "scikit-learn==1.9.1" joblib opencv-pyt
 Uchta plagin bor: odamlarning harakati, lidar va kameraning burilish-egilish boshqaruvi.
 ```bash
 source /opt/ros/humble/setup.bash
-cd /home/claude/pf_sensors/plugin && mkdir -p build && cd build
-cmake .. && make -j4
+cd plugin && mkdir -p build && cd build && cmake .. && make -j4 && cd ../..
 ```
 
 ## 5. Ishga tushirish: robot, ombor va odamlarni ko'rish
 ```bash
-cd /home/claude/pf_sensors/scripts
-./run_demo_gui.sh PROPOSED E1 S1 202 300
+./scripts/run_demo_gui.sh PROPOSED E1 S1 202 300
 ```
 Argumentlar tartibi: `usul  muhit  ssenariy  seed  soniyalar`.
 
@@ -83,12 +81,13 @@ Dastlabki 30 soniya — tanishish bosqichi: kamera terimchini o'rganadi. Shundan
 - PROPOSED — taklif qilinayotgan tizim;
 - NO_SKEL, RULE_INTENT, NO_HOLD — ablatsiyalar;
 - APP_REID, BOOST, POS_GATE — bazaviy usullar;
+- APP_REID_REJ, BOOST_REJ — rad etish (abstention) imkoniyatli bazaviy usullar;
 - ORACLE — ideal identifikatsiya.
 
 ## 6. Grafik oynasiz tez sinov
 Gazebo'siz, oflayn simulyatorda (bir necha daqiqa) ishga tushiriladi. Bu oflayn sinovda robot terimchini haqiqiy holatidan biladi (ideal identifikatsiya): u navigatsiya va xulq-atvorni tekshiradi, identifikatsiya modelini emas.
 ```bash
-source /home/claude/pf_sensors/env_local.sh && cd /home/claude/pf_sensors/v2
+source env_local.sh && cd v2
 PF_ENV=E1 python sim_offline.py S1 202
 ```
 
@@ -99,7 +98,8 @@ PF_ENV=E1 python sim_offline.py S1 202
 | `data/v2/` | Kalibrlangan parametrlar (`identity_model.json`), terimchi holati modellari, statik xaritalar |
 | `models/` | Ombor obyektlari, harakat-kaptura kliplari, YOLO-pose modeli |
 | `plugin/` | Gazebo plaginlarining manba kodi |
-| `results/` | Natijalar: yopiq sikl (`eval_*.csv`), ochiq sikl (`replay/`), chegara tanlash (`tune/`), kalibrlash, `EVAL_PROTOCOL.md` |
+| `results/` | Natijalar: yopiq sikl (`eval_*.csv`, epizodlar bo'yicha `eval/`), sezgirlik tahlillari (`sensitivity_*.csv`), ochiq sikl (`replay/`), chegara tanlash (`tune/`), kalibrlash, `EVAL_PROTOCOL.md` |
+| `analysis/` | Sezgirlik tahlillari, posterior kalibrlash, tanlash og'irliklari |
 | `figures/` | Maqola rasmlarining skriptlari, PNG va CSV ma'lumotlari |
 
 ## 8. Muammolar bo'lsa

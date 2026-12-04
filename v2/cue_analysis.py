@@ -13,11 +13,13 @@ Verification pairs
 Per cue: |difference| normalised by the population standard deviation; AUC of genuine vs impostor (higher = more
 discriminative). Combined: sum of squared normalised differences over the available cues (diagonal Mahalanobis).
     python cue_analysis.py [sessions dir] -> results_v2/cue_analysis.csv / .json"""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import sys, os, glob, json, numpy as np, pandas as pd
-sys.path.insert(0, "/home/claude/pf_sensors/v2")
+sys.path.insert(0, _PF + "/v2")
 import skeleton as SK
 
-ROOT = "/home/claude/pf_sensors"
+ROOT = _PF + ""
 KP = ["nose", "l_eye", "r_eye", "l_ear", "r_ear", "l_sh", "r_sh", "l_el", "r_el", "l_wr", "r_wr", "l_hip", "r_hip", "l_kn", "r_kn", "l_an", "r_an"]
 T_ENROL = 30.0
 CUES = SK.SK_FEATURES

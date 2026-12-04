@@ -1,8 +1,10 @@
 """Figures 1 and 2 from the Gazebo renders (600 dpi, panel letters)."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import cv2, numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-F = "/home/claude/pf_sensors/figures"
+F = _PF + "/figures"
 def rgb(p): return cv2.cvtColor(cv2.imread(p), cv2.COLOR_BGR2RGB)
 def panel(ax, im, letter):
     ax.imshow(im); ax.set_axis_off(); ax.text(0.015, 0.975, f"({letter})", transform=ax.transAxes, va="top", ha="left",

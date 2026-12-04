@@ -4,10 +4,12 @@ comparisons of every method with the proposed system on the same (environment, s
   continuous metrics  Wilcoxon signed-rank test, Holm correction over the methods
   binary metrics      exact McNemar test on the discordant pairs, Holm correction
     python eval_summary.py [reference method]  -> results_v2/eval_episodes.csv, eval_summary.csv, eval_paired.csv"""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import sys, os, glob, json, numpy as np, pandas as pd
 from scipy.stats import wilcoxon, binomtest
 
-ROOT = "/home/claude/pf_sensors"; EV = f"{ROOT}/results_v2/eval"
+ROOT = _PF + ""; EV = f"{ROOT}/results_v2/eval"
 METRICS = dict(success="task success", contact="episode with a contact", n_contact="contacts", wrong_t="wrong-following time (s)",
                n_wrong_switch="switches to a wrong person", uncertain_t="ambiguity time (s)", lost_t="lost time (s)",
                lag_mean="following lag (m)", lag_p95="following lag p95 (m)", t_end="task time (s)", picker_wait_t="picker waiting (s)",

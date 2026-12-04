@@ -1,5 +1,7 @@
 """Architecture of the picker-assistant robot (current model): sensors, perception, the proposed identification model,
-the picker-state model, the hold-follow behaviour (Algorithm 1) and the local navigation (Algorithm 2)."""
+the picker-state model, the hold-follow behaviour (Algorithm 2) and the local navigation (Algorithm 1)."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 from blocks import Canvas
 c = Canvas(170, 130)
 # ---------------- top tier
@@ -19,17 +21,17 @@ c.box("ev", 99, 108, 32, 12, "Ambiguity event:\nencounter < 0.8 m\nor track lost
 c.box("cand", 133, 108, 32, 12, "Candidate tracks C(a)\n+ null hypothesis ∅\n(picker is none of them)", "ident")
 c.box("prior", 99, 92, 32, 13, "Priors = measured\nswitch rates of the tracker\n$p_{lost}, p_{near}, p_{far}, q_0$", "ident")
 c.box("llr", 133, 92, 32, 13, "Calibrated cue LLRs:\nmotion, skeleton, colour,\nre-appearance; cue used\nonly if $\\sigma_p > 1.2\\,s_w$", "ident")
-c.box("post", 99, 73, 66, 16, "Posterior $P_i$, $P_\\varnothing$  →  Bayes commit if $P_b \\geq \\eta(a)$\n$\\eta(a) = \\eta_0 - (\\eta_0 - \\eta_1)\\,\\min(1, a/T_\\eta)$\nidentity state: TRACK / AMBIG / LOST", "ident", bold=True)
+c.box("post", 99, 73, 66, 16, "Posterior $P_i$, $P_\\varnothing$  →  commit if $P_b \\geq \\eta(a)$\n$\\eta(a) = \\eta_0 - (\\eta_0 - \\eta_1)\\,\\min(1, a/T_\\eta)$\nidentity state: TRACK / AMBIG / LOST", "ident", bold=True)
 # ---------------- bottom tier
 c.group(2, 4, 34, 54, "Actuation", "act")
 c.box("pt", 5, 32, 28, 16, "Pan-tilt head\n(ψ, ϑ)", "act")
 c.box("base", 5, 8, 28, 16, "Skid-steer base\n(v, ω)", "act")
-c.group(40, 4, 52, 54, "Proposed Algorithm 2", "nav")
+c.group(40, 4, 52, 54, "Proposed Algorithm 1", "nav")
 c.box("discs", 43, 30, 23, 18, "People discs:\nwalking, working,\nskeleton hips,\ncamera-only", "nav")
 c.box("roll", 68, 30, 21, 18, "≈121 rollouts\naccelerate 1.2 s,\nthen brake to rest", "nav")
 c.box("cons", 43, 7, 23, 20, "Admissible if\nC1 static clearance\nC2 speed-dep. gap\nC3 passive safety\nC4 gap opening", "nav")
 c.box("cost", 68, 7, 21, 20, "min cost J\n→ (v, ω)", "nav", bold=True)
-c.group(96, 4, 40, 54, "Proposed Algorithm 1", "beh")
+c.group(96, 4, 40, 54, "Proposed Algorithm 2", "beh")
 c.box("fsm", 99, 30, 34, 18, "HOLD · FOLLOW · VERIFY\nSEARCH · YIELD · RETREAT", "beh", bold=True)
 c.box("goal", 99, 7, 16, 20, "goal $q^*$\n($d^* = 1.3$ m)\nand $v_{ref}$", "beh")
 c.box("gaze", 117, 7, 16, 20, "gaze:\npicker or\ntwo best\ncandidates", "beh")
@@ -71,5 +73,5 @@ c.arrow(("goal", "l"), ("cost", "r"))
 c.poly([c.anchor("cost", "b"), (78.5, 2.8), (19, 2.8), c.anchor("base", "b")], text="(v, ω)", tidx=1, tdy=0.2)
 c.poly([c.anchor("gaze", "b"), (125, 1.2), (3.4, 1.2), (3.4, 40), c.anchor("pt", "l")])
 c.text(110, 1.9, "(ψ, ϑ)", size=5.8)
-c.save("/home/claude/pf_sensors/figures_v3/fig_architecture")
+c.save(_PF + "/figures_v3/fig_architecture")
 print("ok")

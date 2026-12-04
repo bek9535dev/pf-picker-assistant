@@ -2,8 +2,10 @@
 the robot stands at its start pose; frames of an overview camera and of the robot RGB-D camera are saved.
     python scene_test.py --world <scen> <seed>      -> worlds/v2_scene_<scen>_<seed>.world
     run_gz.sh worlds/v2_scene_<scen>_<seed>.world scene_test.py <scen> <seed> <out dir> <seconds>"""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import sys, os, math, time, numpy as np
-sys.path.insert(0, "/home/claude/pf_sensors/v2")
+sys.path.insert(0, _PF + "/v2")
 import scenario as S, world_gen as W, people as P, layout as L
 
 def _cams():
@@ -21,7 +23,7 @@ def world(scen, seed):
     sc = S.make(seed, scen)
     ex = "".join(W.W1.cam_xml(n, x, y, z, pi, ya, w, h, f, int(os.environ.get("SCENE_RATE", "8"))) for (n, x, y, z, pi, ya, w, h, f) in CAMS)
     ex += ""
-    return W.build(sc, f"/home/claude/pf_sensors/worlds/v2_scene_{L.ENV}_{scen}_{seed}.world", ex)
+    return W.build(sc, f"{_PF}/worlds/v2_scene_{L.ENV}_{scen}_{seed}.world", ex)
 
 def run(scen, seed, out, dur):
     import rclpy, cv2
@@ -31,7 +33,7 @@ def run(scen, seed, out, dur):
     from geometry_msgs.msg import Pose
     from rosgraph_msgs.msg import Clock
     from gazebo_msgs.srv import SpawnEntity
-    sys.path.insert(1, "/home/claude/pf_sensors/scripts"); import sim_utils as U
+    sys.path.insert(1, _PF + "/scripts"); import sim_utils as U
     sc = S.make(seed, scen); os.makedirs(out, exist_ok=True)
     rclpy.init(); n = Node("scene"); D = {}; clk = [0.0]
     n.create_subscription(Clock, "/clock", lambda m: clk.__setitem__(0, m.clock.sec + m.clock.nanosec * 1e-9), qos_profile_sensor_data)

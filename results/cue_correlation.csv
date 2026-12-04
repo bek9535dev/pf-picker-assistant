@@ -1,0 +1,19 @@
+kind,a,b,r,n
+within-person,cruise speed,cruise speed,1.0,206
+between-person,cruise speed,cruise speed,1.0,190
+within-person,cruise speed,laser step length,-0.12492195578907357,206
+between-person,cruise speed,laser step length,0.2520234128814986,190
+within-person,cruise speed,trunk lean,0.04164665195904533,206
+between-person,cruise speed,trunk lean,-0.20299545213285244,190
+within-person,laser step length,cruise speed,-0.12492195578907357,206
+between-person,laser step length,cruise speed,0.2520234128814986,190
+within-person,laser step length,laser step length,1.0,206
+between-person,laser step length,laser step length,1.0,190
+within-person,laser step length,trunk lean,0.01917816506794342,206
+between-person,laser step length,trunk lean,-0.002752325663344885,190
+within-person,trunk lean,cruise speed,0.04164665195904533,206
+between-person,trunk lean,cruise speed,-0.20299545213285244,190
+within-person,trunk lean,laser step length,0.01917816506794342,206
+between-person,trunk lean,laser step length,-0.002752325663344885,190
+within-person,trunk lean,trunk lean,1.0,206
+between-person,trunk lean,trunk lean,1.0,190

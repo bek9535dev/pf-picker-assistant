@@ -7,12 +7,14 @@ material. An appearance is the combination
     shirt colour, sleeves (long/short), vest (none/hi-vis yellow/hi-vis orange/dark), trousers, shoes, hair, skin tone
 and the body height (unit scale of the COLLADA file). Files are generated on demand into models/people/meshes_v2.
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import os, re, hashlib, numpy as np
 
 MEDIA = os.path.join(os.environ.get("CONDA_PREFIX", "/opt/mm/root/envs/ros"), "share/gazebo-11/media/models")
 if not os.path.exists(f"{MEDIA}/walk.dae"):                       # Ubuntu packages (apt): /usr/share/gazebo-11
     MEDIA = "/usr/share/gazebo-11/media/models"
-OUT = "/home/claude/pf_sensors/models/people/meshes_v2"
+OUT = _PF + "/models/people/meshes_v2"
 BASE_HEIGHT = 1.563
 
 SKIN = {"skin1": (0.86, 0.66, 0.52), "skin2": (0.80, 0.55, 0.39), "skin3": (0.62, 0.42, 0.30), "skin4": (0.42, 0.28, 0.20)}

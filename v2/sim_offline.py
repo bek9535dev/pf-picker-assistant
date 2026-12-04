@@ -2,8 +2,10 @@
 perfect perception of all people, unicycle robot with acceleration limits, 10 Hz. Used to develop and tune
 Algorithms 1-2 quickly; every result of the paper is measured in Gazebo (runner.py).
     PF_ENV=E2 python sim_offline.py <scen> <seed> [--log out.npz] [--no-yield] [--no-deadlock] [--no-park] [--no-hold]"""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import sys, math, time, json, numpy as np
-sys.path.insert(0, "/home/claude/pf_sensors/v2")
+sys.path.insert(0, _PF + "/v2")
 import layout as L, scenario as S, people as PM, nav as N, behaviour as B
 
 DT = 0.1

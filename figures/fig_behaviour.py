@@ -1,4 +1,6 @@
-"""Algorithm 1, hold-follow behaviour: states, local manoeuvres inside the states, and the transitions (current model)."""
+"""Algorithm 2, hold-follow behaviour: states, local manoeuvres inside the states, and the transitions (current model)."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 from blocks import Canvas
 c = Canvas(170, 104)
 c.box("enrol", 2, 52, 22, 15, "ENROL\nstanding, slow turn,\nwalk away and\nback (30 s)", "ident", size=5.6)
@@ -10,7 +12,7 @@ c.box("mkway", 50, 43, 13, 15, "make way\n(co-worker\nfaces robot\n2.5 s)", "pla
 c.box("encl", 65, 43, 13, 15, "no\nenclosure\n(exit for\neveryone)", "plain", size=5.0)
 c.box("follow", 114, 40, 52, 36, "", "beh")
 c.text(140, 72.0, "FOLLOW", bold=True, size=6.8)
-c.text(140, 65.0, "goal $q^*$: $d^* = 1.3$ m before the picker on the\ndescent path of $\\varphi$;  $v_{ref} = 0.9(L - d^*) + \\|\\dot{p}\\|$\n→ Algorithm 2", size=5.4)
+c.text(140, 65.0, "goal $q^*$: $d^* = 1.3$ m before the picker on the\ndescent path of $\\varphi$;  $v_{ref} = 0.9(L - d^*) + \\|\\dot{p}\\|$\n→ Algorithm 1", size=5.4)
 c.box("recov", 120, 43, 40, 11, "no progress for 4 s → escape mode (5 s)", "plain", size=5.2)
 c.box("yield", 74, 85, 46, 15, "YIELD: co-worker head-on (offset < 0.8 m,\nclosing > 0.3 m/s) in a passage < 1.7 m:\nside pocket of the wider side, ≤ 8 s", "nav", size=5.3)
 c.box("retreat", 128, 3, 38, 18, "RETREAT\nblocked 3 s by a co-worker\nin front: back into the\nnearest pocket (≤ 8 s)", "nav", size=5.3)
@@ -36,5 +38,5 @@ c.arrow(("hold", "b", 0.7), ("search", "t", 0.4))
 c.arrow(("search", "t", 0.8), ("hold", "b", 0.95), dashed=True)
 c.text(66.0, 34.0, "LOST", size=5.2, italic=True)
 c.text(87.0, 34.0, "TRACK", size=5.2, italic=True)
-c.save("/home/claude/pf_sensors/figures_v3/fig_behaviour")
+c.save(_PF + "/figures_v3/fig_behaviour")
 print("ok")

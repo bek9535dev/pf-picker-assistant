@@ -1,6 +1,8 @@
 """Rendered figures of the simulated system: the robot (close-up views), the warehouse with the workers and the
 images of the robot's RGB-D camera. Usage: fig_scene.py <scenario> <seed> <output dir>   (run through run_gz.sh with
 a world written by fig_world())."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import sys, os, math, time, numpy as np, rclpy, cv2
 from rclpy.node import Node
 from rclpy.parameter import Parameter
@@ -26,7 +28,7 @@ def fig_world(scen, seed, no_people=False):
         for i, p in enumerate(ppl):
             p["x"], p["y"] = 4.0 + i, 5.85
     ex = "".join(W.cam_xml(n, x, y, z, pi, ya, w, h, f, 2) for (n, x, y, z, pi, ya, w, h, f) in CAMS)
-    return W.build(ppl, f"/home/claude/pf_sensors/worlds/figure_{scen}_{seed}.world", ex)
+    return W.build(ppl, f"{_PF}/worlds/figure_{scen}_{seed}.world", ex)
 
 def main():
     scen, seed, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]; os.makedirs(out, exist_ok=True)

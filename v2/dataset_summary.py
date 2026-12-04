@@ -1,8 +1,10 @@
 """Dataset summary: one row per recorded session (dataset_v2/sessions/*/result.json) with the navigation version of the
 recording robot (start time of the episode from the batch logs vs. the update times in dataset_v2/NAV_VERSIONS.md).
     python dataset_summary.py -> results_v2/dataset_sessions.csv, dataset_summary.csv"""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import glob, json, os, re, datetime as dt, pandas as pd, numpy as np
-ROOT = "/home/claude/pf_sensors"; SES = f"{ROOT}/dataset_v2/sessions"
+ROOT = _PF + ""; SES = f"{ROOT}/dataset_v2/sessions"
 UPD = [("nav_v2", "04:45:03"), ("nav_v3", "05:52:44"), ("nav_v3b", "06:41:00")]
 start = {}
 for f in sorted(glob.glob(f"{ROOT}/logs/v2/batch_w*.log")):

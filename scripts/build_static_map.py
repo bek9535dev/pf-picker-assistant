@@ -5,10 +5,12 @@ not describe (uprights, base plates, low items), which would otherwise be detect
 
     python build_static_map.py    ->  data/static_map.npz (origin, resolution, occupancy, hit counts)
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import glob, numpy as np, pandas as pd
 import perception as PC, layout as L
 
-SESS = "/home/claude/pf_sensors/dataset/sessions"; OUT = "/home/claude/pf_sensors/data/static_map.npz"
+SESS = _PF + "/dataset/sessions"; OUT = _PF + "/data/static_map.npz"
 RES = 0.05; X0, Y0 = L.X0 - 0.5, L.Y0 - 0.5; NX = int((L.X1 - L.X0 + 1.0) / RES); NY = int((L.Y1 - L.Y0 + 1.0) / RES)
 
 def main():

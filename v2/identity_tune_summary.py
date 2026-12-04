@@ -2,8 +2,10 @@
 method follows the picker (correct), another person (wrong), holds in ambiguity (uncertain) or has no target (lost);
 wrong switches per hour; objective J = correct - W_WRONG * wrong - W_UNC * uncertain.
     python identity_tune_summary.py <tag>  -> results_v2/tune/<tag>_summary.csv"""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import sys, glob, os, pandas as pd, numpy as np
-ROOT = "/home/claude/pf_sensors"; W_WRONG, W_UNC = 5.0, 0.3
+ROOT = _PF + ""; W_WRONG, W_UNC = 5.0, 0.3
 tag = sys.argv[1]; rows = []
 for f in sorted(glob.glob(f"{ROOT}/results_v2/tune/{tag}_*_E[123].csv")):
     cfg = os.path.basename(f)[len(tag) + 1:-7]

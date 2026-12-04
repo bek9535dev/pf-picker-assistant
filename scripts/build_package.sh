@@ -1,7 +1,8 @@
 #!/bin/bash
+PF_ROOT=${PF_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}; export PF_ROOT
 # build_package.sh: the complete system as four independent ZIP files of at most 340 MB (see README.md, "Package parts").
 set -e
-ROOT=/home/claude/pf_sensors; OUT=/home/claude/package; N=picker_assistant_sensors_2026
+ROOT=$PF_ROOT; OUT=/home/claude/package; N=picker_assistant_sensors_2026
 rm -rf $OUT; mkdir -p $OUT/$N
 cd $ROOT
 tar -cf - --exclude='locks' --exclude='__pycache__' --exclude='*.pyc' --exclude='plugin/build' \

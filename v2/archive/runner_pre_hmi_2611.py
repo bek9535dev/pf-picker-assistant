@@ -18,6 +18,8 @@ Methods
              following, fixed camera
   ORACLE     data collection: ground-truth identity, hold-follow behaviour, active gaze (used for the dataset)
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import argparse, json, math, os, time, types, numpy as np, rclpy, cv2
 from rclpy.node import Node
 from rclpy.parameter import Parameter
@@ -28,7 +30,7 @@ from geometry_msgs.msg import Twist, Pose, Vector3, Vector3Stamped
 from std_msgs.msg import String
 from gazebo_msgs.srv import SpawnEntity
 import sys
-sys.path.insert(0, "/home/claude/pf_sensors/v2")
+sys.path.insert(0, _PF + "/v2")
 import sim_utils as U, perception as PC, scenario as S, layout as L, people as P, identity as ID
 import nav as NV, behaviour as BHV
 import pose as POSE, skeleton as SK
@@ -37,7 +39,7 @@ T_ENROL = S.T_ENROL     # duration of the enrolment protocol (the base stands, t
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--pose_every", type=int, default=1); ap.add_argument("--method", default="PROPOSED"); ap.add_argument("--scen", default="S1"); ap.add_argument("--seed", type=int, default=1)
-ap.add_argument("--out", default="/home/claude/pf_sensors/results_v2"); ap.add_argument("--record", default=""); ap.add_argument("--no_images", action="store_true")
+ap.add_argument("--out", default=_PF + "/results_v2"); ap.add_argument("--record", default=""); ap.add_argument("--no_images", action="store_true")
 ap.add_argument("--frames", default=""); ap.add_argument("--tmax", type=float, default=480.0)
 ap.add_argument("--gt_people", action="store_true", help="diagnostic: behaviour and planner use the true people (perfect perception)")
 ap.add_argument("--no_unmapped", action="store_true", help="diagnostic: the planner ignores laser points that are not on the static map")
@@ -49,7 +51,7 @@ CFG = {
     # without the 3D skeleton of the depth camera: no skeleton identity cue, picker-state model on laser and map
     # features only, people working in place represented by the laser legs only
     "NO_SKEL":   dict(ident="fusion", motion=True, skel=False, hold=True, active_cam=True, side=True, intent="model",
-                      ps_model="/home/claude/pf_sensors/data/v2/picker_state_model_noskel.joblib", body_skel=False),
+                      ps_model=_PF + "/data/v2/picker_state_model_noskel.joblib", body_skel=False),
     "NO_MOTION": dict(ident="fusion", motion=False, hold=True, active_cam=True, side=True),
     "NO_HOLD":   dict(ident="fusion", motion=True, hold=False, active_cam=True, side=False),
     "NO_SIDE":   dict(ident="fusion", motion=True, hold=True, active_cam=True, side=False),

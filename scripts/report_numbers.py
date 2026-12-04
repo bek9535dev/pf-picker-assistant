@@ -1,8 +1,10 @@
 """Numbers quoted in the text of the Results, Discussion, Conclusions and Abstract (written to results/report_numbers.txt).
 Run after analyze.py:  python report_numbers.py"""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import io, contextlib, numpy as np, pandas as pd
 
-R = "/home/claude/pf_sensors/results"
+R = _PF + "/results"
 ORDER = ["PROPOSED", "NO_MOTION", "NO_HOLD", "FIXED_CAM", "NO_SIDE", "APP_REID", "BOOST", "POS_GATE"]
 BASE = ["APP_REID", "BOOST", "POS_GATE"]; ABL = ["NO_MOTION", "NO_HOLD", "FIXED_CAM", "NO_SIDE"]
 E = pd.read_csv(f"{R}/episode_metrics.csv"); T = pd.read_csv(f"{R}/paired_tests.csv")

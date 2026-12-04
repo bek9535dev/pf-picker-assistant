@@ -6,9 +6,11 @@ every number of the text can be traced to the published data. Run after analyze.
     python fill_text.py
 Writes manuscript/latex/sections/results_loop.tex, discussion.tex and abstract.tex and manuscript/cover_letter.md,
 sets the abstract in manuscript.tex and prints checks of the qualitative statements of the text (they must all read OK)."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json, math, os, re, numpy as np, pandas as pd
 
-ROOT = "/home/claude/pf_sensors"; R = f"{ROOT}/results"; TPL = f"{ROOT}/scripts/text_templates"
+ROOT = _PF + ""; R = f"{ROOT}/results"; TPL = f"{ROOT}/scripts/text_templates"
 SEC = f"{ROOT}/manuscript/latex/sections"; TEX = f"{ROOT}/manuscript/latex/manuscript.tex"
 ORDER = ["PROPOSED", "NO_MOTION", "NO_HOLD", "FIXED_CAM", "NO_SIDE", "APP_REID", "BOOST", "POS_GATE"]
 BASE = ["APP_REID", "BOOST", "POS_GATE"]; ABL = ["NO_MOTION", "NO_HOLD", "FIXED_CAM", "NO_SIDE"]

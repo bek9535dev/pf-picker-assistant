@@ -1,5 +1,7 @@
 """Global path search (A* on the static map) and the local planner (dynamic window with probabilistic margins).
 All compared methods use the same local planner; they differ in margins, goal point and behaviour."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import heapq, numpy as np
 import layout as L
 
@@ -12,7 +14,7 @@ _OCC0, _, _ = L.occupancy(RES, inflate=0.0)
 DIST = distance_transform_edt(~_OCC0) * RES            # distance to the nearest static obstacle (layout rectangles)
 # the occupancy grid of the mapping run (data/v2/static_map.npz) contains the parts of fixtures and racks that the
 # layout rectangles do not describe (table frames, uprights, base plates); the planner uses the union of both
-_SM = np.load("/home/claude/pf_sensors/data/v2/static_map.npz")
+_SM = np.load(_PF + "/data/v2/static_map.npz")
 _DM = distance_transform_edt(~_SM["occ"]) * float(_SM["res"])
 _ii = np.clip(((XS[:, None] - float(_SM["x0"])) / float(_SM["res"])).astype(int), 0, _DM.shape[0] - 1)
 _jj = np.clip(((YS[None, :] - float(_SM["y0"])) / float(_SM["res"])).astype(int), 0, _DM.shape[1] - 1)

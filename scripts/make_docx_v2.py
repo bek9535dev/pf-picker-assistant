@@ -5,12 +5,14 @@ the label numbers and manuscript.bbl the formatted references; (2) the sections 
 (citations and cross-references replaced by their numbers, equation numbers added as tags, algorithms rewritten as
 numbered lines, MDPI-specific environments removed); (3) pandoc converts the text to .docx with editable equations;
 (4) python-docx adds the front matter and applies the MDPI layout (Palatino Linotype 10 pt, caption styles)."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import re, os, subprocess, sys
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
-TEX = "/home/claude/pf_sensors/manuscript/v2/mdpi"; OUTDIR = "/home/claude/pf_sensors/manuscript/v2/word"
+TEX = _PF + "/manuscript/v2/mdpi"; OUTDIR = _PF + "/manuscript/v2/word"
 os.makedirs(OUTDIR, exist_ok=True)
 
 aux = open(f"{TEX}/main.aux").read()

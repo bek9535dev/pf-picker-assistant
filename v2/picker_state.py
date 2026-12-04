@@ -17,10 +17,12 @@ Labels   1 = transit (leaving for the next stop or the dispatch), 0 = work in pl
          standing, dispatch standing). Onsets: first step of a transit segment that follows work in place.
     python picker_state.py features [sessions dir]   -> data/v2/picker_state_features.csv.gz
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import sys, os, glob, json, math
 import numpy as np, pandas as pd
 
-ROOT = "/home/claude/pf_sensors"
+ROOT = _PF + ""
 KP = ["nose", "l_eye", "r_eye", "l_ear", "r_ear", "l_sh", "r_sh", "l_el", "r_el", "l_wr", "r_wr", "l_hip", "r_hip", "l_kn", "r_kn", "l_an", "r_an"]
 WORK_TAGS = {"pick", "micro", "visit", "enrol", "dispatch"}
 LEAVE_D = 2.0              # a transit shorter than this is repositioning inside the hold region (label 0)

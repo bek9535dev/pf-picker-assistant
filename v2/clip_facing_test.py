@@ -2,14 +2,16 @@
 standing 6 s, picking (each actor a different picking clip) 9 s, talking 6 s. Frames of a side camera are saved.
     python clip_facing_test.py --world            -> worlds/clip_facing.world
     run_gz.sh worlds/clip_facing.world clip_facing_test.py <out dir>"""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import sys, os, math, time, json
-sys.path.insert(0, "/home/claude/pf_sensors/v2"); sys.path.append("/home/claude/pf_sensors/scripts")
+sys.path.insert(0, _PF + "/v2"); sys.path.append(_PF + "/scripts")
 os.environ.setdefault("PF_ENV", "E3")
 import numpy as np
 import world_gen as W, clothing as CL, scenario as S
 
 N = len(W.PICKS); XS = [1.6 * i for i in range(N)]
-WORLD = "/home/claude/pf_sensors/worlds/clip_facing.world"
+WORLD = _PF + "/worlds/clip_facing.world"
 
 def build():
     pool = S.POOL; subj = sorted(pool)[0]; clip = pool[subj][0]

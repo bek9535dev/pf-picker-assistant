@@ -1,5 +1,7 @@
 """Figure 1. The picker-assistant robot (dimensions from urdf/robot.urdf): (a) side view with the sensor heights,
 (b) top view with the 2D LiDAR scan and the field of view of the pan-tilt RGB-D camera."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import math
 import numpy as np
 import matplotlib.pyplot as plt
@@ -77,5 +79,5 @@ pp = np.array([2.2, 0.95]); b.add_patch(Circle(pp, 0.22, fc="#6A4C93", ec="white
 b.text(pp[0] + 0.3, pp[1] - 0.05, "picker", fontsize=5.8, color="#6A4C93", va="center")
 dim(b, (0.2, -0.5), (1.5, -0.5), "1.3 m", off=(0, 0))
 b.text(0.85, -0.78, "following distance d*", fontsize=5.4, ha="center")
-fig.savefig("/home/claude/pf_sensors/figures_v2/fig01_robot.pdf"); fig.savefig("/home/claude/pf_sensors/figures_v2/fig01_robot.png", dpi=600)
+fig.savefig(_PF + "/figures_v2/fig01_robot.pdf"); fig.savefig(_PF + "/figures_v2/fig01_robot.png", dpi=600)
 print("ok")

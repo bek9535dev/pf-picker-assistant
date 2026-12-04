@@ -1,10 +1,10 @@
+# Python 3.10/3.11; versions used for the article (ROS 2 Humble and Gazebo 11 are installed separately, see README)
 numpy==1.26.4
-scipy
-pandas
+scipy==1.17.1
+pandas==3.0.6
 scikit-learn==1.9.1
-joblib
-opencv-python-headless
-onnxruntime
-matplotlib
-pillow
-python-docx
+joblib==1.6.0
+opencv-python-headless==4.11.0
+onnxruntime==1.32.0
+matplotlib==3.10.9
+pillow==13.0.0

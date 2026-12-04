@@ -7,11 +7,13 @@ the ROC AUC per scenario for cruise speed, step length and their sum (pairs wher
 
     python cue_pairs.py   ->  data/cue_pairwise.csv (all pairs), data/cue_pairwise_auc.csv
 """
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import json, math, numpy as np, pandas as pd
 from sklearn.metrics import roc_auc_score
 import identity as ID
 
-DATA = "/home/claude/pf_sensors/data"
+DATA = _PF + "/data"
 
 def llr(x, n, xr, nr, p):
     s = p["s_win"] * float(np.clip(math.sqrt(p["n_ref"] / max(n, 1)), 1.0, 3.0))

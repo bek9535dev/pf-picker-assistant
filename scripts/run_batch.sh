@@ -1,8 +1,9 @@
 #!/bin/bash
+PF_ROOT=${PF_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}; export PF_ROOT
 # run_batch.sh <worker id> "<methods>" "<scenarios>" <first seed> <last seed>: closed-loop experiment episodes.
 # Results are appended to results/episodes.jsonl; trajectories go to results/trajectories/. Lock directories allow
 # several workers in parallel.
-cd /home/claude/pf_sensors/scripts; source ../env.sh
+cd $PF_ROOT/scripts; source ${PF_ENV_FILE:-$PF_ROOT/env.sh}
 export ROS_DOMAIN_ID=$((40 + $1)); export GAZEBO_MASTER_URI=http://localhost:$((11355 + $1))
 mkdir -p ../results/locks ../logs/episodes
 for seed in $(seq $4 $5); do

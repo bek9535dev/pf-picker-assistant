@@ -1,5 +1,7 @@
 """Proposed identification model: event, candidates and null hypothesis, priors from the measured switch rates,
-calibrated cue log-likelihood ratios, posterior, Bayes commit rule with a time-decreasing threshold; identity states."""
+calibrated cue log-likelihood ratios, posterior, commit rule with a time-decreasing threshold; identity states."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import numpy as np
 from blocks import Canvas, EDGE, INK
 c = Canvas(170, 118)
@@ -18,7 +20,7 @@ c.box("col", 117, 89, 23, 8, "scene-adaptive\ncolour (isotonic)", "ident")
 c.box("re", 142, 89, 23, 8, "re-appearance\nplace (isotonic)", "ident")
 c.box("sel", 117, 77, 48, 8, "a cue enters only if $\\sigma_p > 1.2\\,s_w$\n(height rejected: $s_h$ = 0.118 m > $\\sigma_p$ = 0.075 m)", "ident", size=5.8)
 c.box("lam", 117, 65, 48, 9, "$\\Lambda_k(\\mathbf{z}_i)$, clipped to $\\pm\\lambda_k$; sum over cues\nassumed conditionally independent", "ident")
-c.group(2, 3, 108, 55, "4. Posterior and Bayes decision", "beh")
+c.group(2, 3, 108, 55, "4. Posterior and commit rule", "beh")
 c.box("post", 5, 37, 58, 14, "$P_i \\propto w_i \\exp(\\Sigma_k \\Lambda_k(\\mathbf{z}_i))$, normalised together\nwith the null mass $w_\\varnothing$;  $P_\\varnothing = 1 - \\Sigma_i P_i$", "beh")
 c.box("id", 5, 19, 58, 14, "identified: $P_b \\geq \\eta(a)$, seen in the last 0.3 s, $a \\geq 0.5$ s,\nand $\\tau_b \\in \\mathcal{K}$ or $\\Sigma_k \\Lambda_k(\\mathbf{z}_b) > \\lambda_{min} = -1$\n→ the robot acts on $\\tau_b$; the event stays open", "beh", size=5.8)
 c.box("com", 5, 6, 58, 10, "committed: identified and $\\tau_b$ > 0.9 m\nfrom every other candidate → TRACK", "beh", bold=True)
@@ -59,5 +61,5 @@ c.text(127, 61.8, "$\\Lambda_k(\\mathbf{z}_i)$", size=5.8)
 c.arrow(("post", "b"), ("id", "t"))
 c.arrow(("id", "b"), ("com", "t"))
 c.poly([c.anchor("com", "r"), (66, 11), (66, 1.2), (112, 1.2), (112, 41.5), (117, 41.5)])
-c.save("/home/claude/pf_sensors/figures_v3/fig_identity")
+c.save(_PF + "/figures_v3/fig_identity")
 print("ok")

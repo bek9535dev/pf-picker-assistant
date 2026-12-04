@@ -4,6 +4,8 @@ every track, and body height / clothing colour from the RGB-D camera on the pan-
 
 All camera measurements are taken in the robot frame using the measured pan and tilt angles of the head, so they
 are valid for any head orientation."""
+import os as _os
+_PF = _os.environ.get("PF_ROOT", _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import math, numpy as np
 from scipy.optimize import linear_sum_assignment
 import layout as L
@@ -34,7 +36,7 @@ def in_static_many(P, infl=0.05):
 
 # learned occupancy grid of the static environment at the scan height (build_static_map.py), dilated by STATIC_R
 try:
-    _SM = np.load(f"/home/claude/pf_sensors/data/v2/static_map_{L.ENV}.npz")
+    _SM = np.load(f"{_PF}/data/v2/static_map_{L.ENV}.npz")
     _SM_X0, _SM_Y0, _SM_RES = float(_SM["x0"]), float(_SM["y0"]), float(_SM["res"])
     _k = int(round(STATIC_R / _SM_RES)); _occ = _SM["occ"].copy(); _SM_OCC = _occ.copy()
     for dx in range(-_k, _k + 1):

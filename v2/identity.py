@@ -63,6 +63,9 @@ VERIFY = os.environ.get("PF_VERIFY", "1") == "1"
 ETA_ACT = float(os.environ.get("PF_ETA_ACT", 0.5))   # act on the identified candidate before it is separated
 T_BORN = float(_SENS.get("t_born", 3.0))         # a track born later than this after the event is not a continuity hypothesis
 LAMBDA_MIN = float(os.environ.get("PF_LAMBDA_MIN", 0.0))   # minimum cue evidence of a non-continuity candidate
+ABL = os.environ.get("PF_ABL", "")   # revision ablations: uniform_prior | no_null (fixed threshold: PF_ETA=e,e,T)
+RECAL = tuple(float(x) for x in os.environ.get("PF_RECAL", "1,1,0").split(","))   # posterior recalibration (T, a, beta), revision
+BOOST_GAIT = os.environ.get("PF_BOOST_GAIT", "0") == "1"   # online boosting with the gait features of the platform
 ETA0, ETA1, T_ETA = 0.95, 0.6, 25.0   # commit threshold: from 0.95 at the start of an event to 0.6 after 25 s
 if "commit" in PARAMS:                # commit-threshold schedule selected on the calibration split
     ETA0, ETA1, T_ETA = PARAMS["commit"]["eta0"], PARAMS["commit"]["eta1"], PARAMS["commit"]["t_eta"]
@@ -420,11 +423,15 @@ class Fusion(Base):
         q_null = qn[min(len(cands), len(qn)) - 1] if qn else (Q_NULL_MISSED if self.missed else Q_NULL)
         w_null = p_sw * q_null if n_alt else p_sw
         w = [(1.0 - p_sw) / n_c if k else p_sw * (1.0 - q_null) / n_alt for k in cont]
+        if ABL == "uniform_prior":       # ablation: no measured switch priors (all candidates equally likely, calibrated null kept)
+            w_null = q_null; w = [(1.0 - q_null) / len(cands)] * len(cands)
+        elif ABL == "no_null":           # ablation: no null hypothesis (its mass redistributed to the candidates)
+            sw = sum(w); w = [x / sw for x in w]; w_null = 1e-12
         S, parts = [], []
         for c, wc in zip(cands, w):
             e, llr = evidence(c, self.t_ev, t, self.TM, self.use_motion, use_skel=getattr(self, "use_skel", False), scene=getattr(self, "scene", None),
                               p_ev=self.p_ev if REAPP else None)
-            S.append(math.log(wc) + e); parts.append(llr)
+            S.append(RECAL[1] * math.log(wc) + e / RECAL[0]); parts.append(llr)
         if os.environ.get("PF_ID_DEBUG") and int(t * 10) % 20 == 0:
             sc_ = getattr(self, "scene", None)
             print(f"DBG t={t:.1f} age={age:.1f} p_sw={p_sw:.3f} w0={w_null:.3f} missed={self.missed} min_sep={self.min_sep:.2f} scene={None if sc_ is None else (sc_.clf is not None, len(sc_.neg), len(self.TM.app))}", flush=True)
@@ -453,7 +460,7 @@ class Fusion(Base):
                                                  delta=round(c.t0 - self.t_ev, 2), d=round(float(np.linalg.norm(_born(c) - self.p_ev)), 3),
                                                  iso=int(self.iso_ev))) + "\n")
         # posterior over "candidate i is the picker" and the null hypothesis
-        S = np.array(S); s0 = math.log(w_null); m = max(S.max(), s0)
+        S = np.array(S); s0 = RECAL[1] * math.log(w_null) + RECAL[2]; m = max(S.max(), s0)
         Pp = np.exp(S - m) / (np.exp(S - m).sum() + math.exp(s0 - m))
         b = int(np.argmax(Pp)); best = cands[b]; self.confidence = float(Pp[b]); self.map_id = best.id
         if CALIB_DUMP and age >= 1.0 and abs(age - round(age)) < 0.05:
@@ -580,7 +587,16 @@ class Boosting(Base):
         if not A:
             return None
         H = [h for (th, h) in tr.h_obs if th >= t - 1.0]
-        return np.r_[A[-1], H[-1] if H else 0.0, float(bool(H))]
+        f = np.r_[A[-1], H[-1] if H else 0.0, float(bool(H))]
+        if BOOST_GAIT:                   # gait: laser cruise speed and step length (last 20 s), cached per track and second
+            c = getattr(tr, "_gait_c", None)
+            if c is None or t - c[0] >= 1.0:
+                mf = PC.motion_features(tr, t, win=20.0); g = []
+                for k in ("v_cruise", "step"):
+                    g += [mf[k][0], 1.0] if mf.get(k) else [0.0, 0.0]
+                c = tr._gait_c = (t, np.array(g))
+            f = np.r_[f, c[1]]
+        return f
     def update(self, tracker, t, pose_est, labeler, R):
         if t < ENROL_END:
             self.enrol(tracker, t, pose_est)

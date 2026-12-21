@@ -1,0 +1,10 @@
+method,logged,leg_moving,leg_static,body_moving,body_moving_noVisit
+APP_REID,8.9,4.4,4.4,85.2,80.7
+APP_REID_REJ,5.9,5.9,0.7,60.0,58.5
+BOOST,16.3,11.9,4.4,75.6,71.9
+BOOST_REJ,9.6,8.1,1.5,66.7,63.7
+NO_HOLD,7.4,6.7,1.5,63.7,61.5
+NO_SKEL,6.7,3.7,3.0,69.6,68.1
+POS_GATE,7.4,5.2,3.0,82.2,77.8
+PROPOSED,5.2,4.4,0.7,61.5,59.3
+RULE_INTENT,2.2,1.5,0.7,63.7,60.0

@@ -1,29 +1,37 @@
 method,label,metric,mean,ci_lo,ci_hi,p_holm_vs_proposed,n_episodes
-PROPOSED,Proposed method,wrong_t,51.9244,38.9096,66.18,,45
-PROPOSED,Proposed method,n_wrong_switch,3.1333,2.7778,3.5111,,45
-PROPOSED,Proposed method,success,28.89,22.220000000000002,37.78,,45
-PROPOSED,Proposed method,contact,2.22,0.0,6.67,,45
-NO_SKEL,Proposed w/o skeleton,wrong_t,44.3333,34.4778,57.5556,0.9050655453033992,45
-NO_SKEL,Proposed w/o skeleton,n_wrong_switch,2.9556,2.2,3.7111,0.844650413445157,45
-NO_SKEL,Proposed w/o skeleton,success,33.33,22.220000000000002,42.22,1.0,45
-NO_SKEL,Proposed w/o skeleton,contact,6.67,2.22,11.110000000000001,1.0,45
-RULE_INTENT,"Proposed, rule intention",wrong_t,57.2289,41.3133,68.2311,0.9050655453033992,45
-RULE_INTENT,"Proposed, rule intention",n_wrong_switch,2.7333,2.2889,3.1556,0.844650413445157,45
-RULE_INTENT,"Proposed, rule intention",success,20.0,13.33,26.669999999999998,1.0,45
-RULE_INTENT,"Proposed, rule intention",contact,2.22,0.0,6.67,1.0,45
-NO_HOLD,Proposed w/o hold,wrong_t,52.5178,39.5867,66.6822,0.9050655453033992,45
-NO_HOLD,Proposed w/o hold,n_wrong_switch,3.5556,3.0889,4.0228,0.844650413445157,45
-NO_HOLD,Proposed w/o hold,success,33.33,24.44,42.22,1.0,45
-NO_HOLD,Proposed w/o hold,contact,8.89,2.22,15.559999999999999,1.0,45
-APP_REID,Appearance re-ID,wrong_t,100.5578,84.1089,120.0267,0.0012711428930742,45
-APP_REID,Appearance re-ID,n_wrong_switch,8.6,7.4444,9.7556,3.193751066551975e-07,45
-APP_REID,Appearance re-ID,success,37.78,28.89,46.67,1.0,45
-APP_REID,Appearance re-ID,contact,11.110000000000001,4.44,17.78,1.0,45
-BOOST,Online boosting,wrong_t,88.7378,79.0067,96.0556,0.001174657923002,45
-BOOST,Online boosting,n_wrong_switch,10.8889,9.2889,12.6667,9.208730292747767e-08,45
-BOOST,Online boosting,success,33.33,20.0,44.440000000000005,1.0,45
-BOOST,Online boosting,contact,13.33,2.22,28.89,0.75,45
-POS_GATE,Position gating,wrong_t,106.5111,103.2539,109.6689,5.269555458653485e-07,45
-POS_GATE,Position gating,n_wrong_switch,7.6444,6.4222,8.7333,3.3728794907558186e-07,45
-POS_GATE,Position gating,success,6.67,0.0,15.559999999999999,0.07763671875,45
-POS_GATE,Position gating,contact,11.110000000000001,2.22,22.220000000000002,1.0,45
+PROPOSED,Proposed method,wrong_t,47.1659,40.5932,54.3725,,135
+PROPOSED,Proposed method,n_wrong_switch,3.1037,2.763,3.4372,,135
+PROPOSED,Proposed method,success,28.89,24.44,33.33,,135
+PROPOSED,Proposed method,contact,5.19,0.74,11.110000000000001,,135
+NO_SKEL,Proposed w/o skeleton,wrong_t,52.5978,45.8136,59.6503,0.7549030810607724,135
+NO_SKEL,Proposed w/o skeleton,n_wrong_switch,3.0519,2.6222,3.5557,0.911920141664006,135
+NO_SKEL,Proposed w/o skeleton,success,25.929999999999996,19.259999999999998,31.85,1.0,135
+NO_SKEL,Proposed w/o skeleton,contact,6.67,3.6999999999999997,10.37,1.0,135
+RULE_INTENT,"Proposed, rule intention",wrong_t,55.523,49.3244,61.7833,0.5999650137901344,135
+RULE_INTENT,"Proposed, rule intention",n_wrong_switch,2.7704,2.4074,3.1481,0.1657719106283691,135
+RULE_INTENT,"Proposed, rule intention",success,26.669999999999998,21.48,32.59,1.0,135
+RULE_INTENT,"Proposed, rule intention",contact,2.22,0.0,4.44,1.0,135
+NO_HOLD,Proposed w/o hold,wrong_t,52.537,45.7347,59.7379,0.5999650137901344,135
+NO_HOLD,Proposed w/o hold,n_wrong_switch,3.0963,2.6741,3.5259,0.911920141664006,135
+NO_HOLD,Proposed w/o hold,success,31.85,25.929999999999996,37.78,1.0,135
+NO_HOLD,Proposed w/o hold,contact,7.41,2.96,12.590000000000002,1.0,135
+APP_REID,Appearance re-ID,wrong_t,95.6467,86.7323,104.7713,9.763321725780767e-12,135
+APP_REID,Appearance re-ID,n_wrong_switch,8.8963,8.2148,9.5631,1.8040883007018702e-20,135
+APP_REID,Appearance re-ID,success,32.59,27.41,38.519999999999996,1.0,135
+APP_REID,Appearance re-ID,contact,8.89,4.44,14.069999999999999,1.0,135
+APP_REID_REJ,Appearance re-ID + rejection,wrong_t,35.1481,29.3228,40.8845,0.0372455133220412,135
+APP_REID_REJ,Appearance re-ID + rejection,n_wrong_switch,4.637,4.0,5.3335,1.2173391492075078e-05,135
+APP_REID_REJ,Appearance re-ID + rejection,success,25.929999999999996,20.74,31.85,1.0,135
+APP_REID_REJ,Appearance re-ID + rejection,contact,5.93,2.22,11.110000000000001,1.0,135
+BOOST,Online boosting,wrong_t,95.5252,86.5722,105.3348,6.426780139893498e-12,135
+BOOST,Online boosting,n_wrong_switch,10.2889,9.2889,11.3556,2.160154158708373e-21,135
+BOOST,Online boosting,success,28.15,20.72,35.56,1.0,135
+BOOST,Online boosting,contact,16.3,10.37,23.7,0.0326185226440429,135
+BOOST_REJ,Online boosting + rejection,wrong_t,48.3296,41.616,55.4157,0.7677135393549026,135
+BOOST_REJ,Online boosting + rejection,n_wrong_switch,5.8593,5.1407,6.6815,9.904660068080765e-13,135
+BOOST_REJ,Online boosting + rejection,success,21.48,14.069999999999999,28.89,1.0,135
+BOOST_REJ,Online boosting + rejection,contact,9.629999999999999,4.44,17.04,1.0,135
+POS_GATE,Position gating,wrong_t,101.9519,93.3562,111.271,3.3136154432771847e-14,135
+POS_GATE,Position gating,n_wrong_switch,8.0148,7.3333,8.6963,6.027126965044342e-20,135
+POS_GATE,Position gating,success,14.069999999999999,7.41,21.48,0.0362708926575123,135
+POS_GATE,Position gating,contact,7.41,2.22,13.33,1.0,135

@@ -1,8 +1,10 @@
 method,n,success,not_done_or_too_far,contact,final_wrong,final_none,label
-PROPOSED,45,13,0,1,15,16,Proposed method
-NO_SKEL,45,15,0,3,13,14,Proposed w/o skeleton
-RULE_INTENT,45,9,1,1,20,14,"Proposed, rule intention"
-NO_HOLD,45,15,1,4,18,7,Proposed w/o hold
-APP_REID,45,17,0,5,15,8,Appearance re-ID
-BOOST,45,15,0,6,17,7,Online boosting
-POS_GATE,45,3,1,5,19,17,Position gating
+PROPOSED,135,39,1,7,44,44,Proposed method
+NO_SKEL,135,35,0,9,43,48,Proposed w/o skeleton
+RULE_INTENT,135,36,1,3,50,45,"Proposed, rule intention"
+NO_HOLD,135,43,2,10,43,37,Proposed w/o hold
+APP_REID,135,44,0,12,50,29,Appearance re-ID
+APP_REID_REJ,135,35,6,8,52,34,Appearance re-ID + rejection
+BOOST,135,38,1,22,50,24,Online boosting
+BOOST_REJ,135,29,1,13,52,40,Online boosting + rejection
+POS_GATE,135,19,2,10,56,48,Position gating

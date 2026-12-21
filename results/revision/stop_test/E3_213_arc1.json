@@ -1,0 +1,1 @@
+{"env": "E3", "seed": 213, "arc": "1", "n_contact": 0, "n_contact_moving": 0, "min_gap": 0.0947573618250857, "follow_t": 61.4000000000006, "path": 36.462857142857025, "stops": 58, "stops_near": 23, "t_done": 253.49999999998988, "t_end": 253.5, "picker_done": true, "dist_end": 1.51, "plan_ms_mean": 25.8, "plan_ms_p99": 57.41, "task_ok": true}

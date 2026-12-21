@@ -11,7 +11,7 @@ from matplotlib.lines import Line2D
 
 ROOT = os.environ.get("PF_ROOT", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
 R = f"{ROOT}/results_v2"; OUT = f"{ROOT}/figures_v3"; DATA = f"{OUT}/data"
-plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 6.5, "axes.linewidth": 0.6, "xtick.major.width": 0.5,
+plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 7.5, "axes.linewidth": 0.6, "xtick.major.width": 0.5,
                      "ytick.major.width": 0.5, "axes.edgecolor": "#52514e", "axes.labelcolor": "#0b0b0b", "pdf.fonttype": 42,
                      "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False})
 BLUE, ORANGE, AQUA, YELLOW = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
@@ -22,7 +22,7 @@ GREYTXT = "#52514e"
 
 
 def save(fig, name):
-    fig.savefig(f"{OUT}/{name}.pdf"); fig.savefig(f"{OUT}/{name}.png", dpi=600); plt.close(fig); print("saved", name)
+    fig.savefig(f"{OUT}/{name}.pdf", bbox_inches="tight", pad_inches=0.03); fig.savefig(f"{OUT}/{name}.png", dpi=600, bbox_inches="tight", pad_inches=0.03); plt.close(fig); print("saved", name)
 
 
 def risk_coverage():
@@ -37,14 +37,13 @@ def risk_coverage():
         op = S[(S.scen == sc) & (S.method == "PROPOSED (operating point)")].iloc[0]
         ax.axvline(100 * op.coverage, color=GREYTXT, lw=0.5, ls=(0, (2, 2)), zorder=1)
         ax.plot(100 * op.coverage, 100 * op.risk, "o", ms=5, mfc=BLUE, mec="white", mew=1.0, zorder=5)
-        ax.set_title(lab, fontsize=6.8, loc="left"); ax.set_xlabel("Coverage (%)")
+        ax.set_title(lab, fontsize=7.8, loc="left"); ax.set_xlabel("Coverage (%)")
         ax.set_xlim(0, 100); ax.grid(axis="y", color="#e5e4e0", lw=0.4)
     axs[0].set_ylabel("Risk (%)"); axs[0].set_ylim(0, 45)
     h = [Line2D([], [], color=COL[m], lw=1.4, label=NAME[m]) for m in ["PROPOSED", "APP_REID", "BOOST", "POS_GATE"]]
     h.append(Line2D([], [], marker="o", ms=5, mfc=BLUE, mec="white", lw=0, label="Proposed operating point (frozen decision rule)"))
-    fig.legend(handles=h, loc="lower center", ncol=3, fontsize=6, bbox_to_anchor=(0.5, 0.0))
-    fig.text(0.5, 0.155, "Coverage: share of the time after the enrolment with a committed target; risk: share of the committed time on another person.", ha="center", fontsize=5.8, color=GREYTXT)
-    fig.tight_layout(rect=(0, 0.19, 1, 1)); save(fig, "fig_risk_coverage")
+    fig.legend(handles=h, loc="lower center", ncol=3, fontsize=7.2, bbox_to_anchor=(0.5, 0.0))
+    fig.tight_layout(rect=(0, 0.13, 1, 1)); save(fig, "fig_risk_coverage")
 
 
 def reliability():
@@ -62,10 +61,10 @@ def reliability():
         ax2 = ax.twinx(); ax2.bar((g.lo + g.hi) / 2, g.n, width=0.08, color="#c9d9f0", zorder=0)
         ax2.set_ylim(0, g.n.max() * 4); ax2.set_yticks([]); ax2.spines["right"].set_visible(False); ax.set_zorder(ax2.get_zorder() + 1); ax.patch.set_visible(False)
         ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.set_xlabel("Predicted probability"); ax.set_ylabel("Observed frequency")
-        ax.set_title(lab, fontsize=6.6, loc="left")
+        ax.set_title(lab, fontsize=7.8, loc="left")
         ax.text(0.03, 0.93, f"ECE {s.ece:.3f} ({s.ece_lo:.3f}–{s.ece_hi:.3f})\nBrier {s.brier:.3f}\n{int(s.n)} snapshots", transform=ax.transAxes,
-                va="top", fontsize=5.8, color=GREYTXT)
-    fig.text(0.5, 0.005, "Test split, ambiguity-event snapshots 1 s apart; bars: snapshots per bin; open markers: bins with fewer than 20 snapshots.", ha="center", fontsize=5.8, color=GREYTXT)
+                va="top", fontsize=7.0, color=GREYTXT)
+    fig.text(0.5, 0.005, "Test split, ambiguity-event snapshots 1 s apart; bars: snapshots per bin; open markers: bins with fewer than 20 snapshots.", ha="center", fontsize=7.0, color=GREYTXT)
     fig.tight_layout(rect=(0, 0.05, 1, 1)); save(fig, "fig_reliability")
 
 

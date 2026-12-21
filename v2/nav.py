@@ -228,6 +228,25 @@ def discs(X):
     f = np.stack([X[..., 0] + DISC_X * c, X[..., 1] + DISC_X * s], -1); b = np.stack([X[..., 0] - DISC_X * c, X[..., 1] - DISC_X * s], -1)
     return np.stack([f, b], -2)
 
+C3_ARC = os.environ.get("PF_C3_ARC", "0") == "1"   # revision: stop check (C3) along the actual braking arc
+
+
+def braking_arc(X1, v1, w1, prm=P_DEF, n=12, sub=4):
+    """States (K, n, 3) along the braking manoeuvre from the states X1 (K, 3) with speeds v1 >= 0 and turn rates w1:
+    (v1, w1) kept for the reaction time TAU_B, then deceleration prm.dec while |w| decreases with prm.alpha. Each
+    rollout is integrated with its own step (duration / ((n - 1) sub)) and sampled at n equally spaced times."""
+    K = len(X1); t_end = TAU_B + v1 / prm.dec; h = t_end / ((n - 1) * sub)
+    x, y, th = X1[:, 0].copy(), X1[:, 1].copy(), X1[:, 2].copy(); v = v1.astype(float).copy(); w = w1.astype(float).copy()
+    S = np.empty((K, n, 3)); S[:, 0] = X1; t = np.zeros(K)
+    for j in range(1, n):
+        for _ in range(sub):
+            brk = t >= TAU_B
+            v = np.where(brk, np.maximum(v - prm.dec * h, 0.0), v); w = np.where(brk, np.sign(w) * np.maximum(np.abs(w) - prm.alpha * h, 0.0), w)
+            th = th + w * h; x = x + v * np.cos(th) * h; y = y + v * np.sin(th) * h; t = t + h
+        S[:, j, 0], S[:, j, 1], S[:, j, 2] = x, y, th
+    return S
+
+
 def evaluate(pose, v0, w0, nf, d_goal, people, pts, target=None, v_ref=None, prm=P_DEF, avoid=None, force_escape=False):
     """Choose (v, w). people: list of dicts {p, v, walking, target}; pts: (M, 2) unmapped laser points.
     nf: NavFunction (goal), d_goal: desired navigation-function distance at the goal (following distance).
@@ -280,6 +299,9 @@ def evaluate(pose, v0, w0, nf, d_goal, people, pts, target=None, v_ref=None, prm
     Xb = np.stack([X[:, 0, 0][:, None] + ssb * np.cos(th1)[:, None], X[:, 0, 1][:, None] + ssb * np.sin(th1)[:, None],
                    np.repeat(th1[:, None], 6, 1)], -1)
     Cb = discs(Xb)                                                    # (K, 6, 2, 2)
+    if C3_ARC:   # braking arc: reaction TAU_B with (v1, w1), then deceleration dec while |w| decays with alpha (12 samples)
+        w1 = w0 + np.clip(W - w0, -prm.alpha * dt, prm.alpha * dt)
+        Cba = discs(braking_arc(X[:, 0, :], vp, w1, prm))
     for q in people:
         qp = q["p"][None, :] + (q["v"][None, :] * tt[:, None] if q.get("walking", True) else 0.0)      # (T, 2)
         rq = q.get("r", R_P)
@@ -302,6 +324,8 @@ def evaluate(pose, v0, w0, nf, d_goal, people, pts, target=None, v_ref=None, prm
         # (ii) the person may stop at any moment: from the state after the first step the base must be able to brake
         # to a stop without coming closer than the gap limit to the person's present position
         db = np.sqrt(((Cb - q["p"][None, None, None, :]) ** 2).sum(-1)).min(-1).min(-1) - DISC_R - rq      # (K,)
+        if C3_ARC:                    # revision: the actual braking path, an arc while the turn rate decays
+            db = np.minimum(db, np.sqrt(((Cba - q["p"][None, None, None, :]) ** 2).sum(-1)).min(-1).min(-1) - DISC_R - rq)
         bad |= (vp > 0.05) & (db < min(prm.c_people, g0) - 0.005)
         # anisotropic personal space: longer in front of a walking person
         sp = float(np.linalg.norm(q["v"]))
